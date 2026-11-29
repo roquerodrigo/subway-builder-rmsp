@@ -76,7 +76,7 @@ def validate() -> bool:
     )
     pop0 = d["pops"][0]
     req = {"id", "size", "residenceId", "jobId", "drivingSeconds", "drivingDistance"}
-    check(req <= set(pop0) <= req | {"drivingPath"}, "demand: pop keys")
+    check(set(pop0) == req, "demand: pop keys")
     ids = {p["id"] for p in d["points"]}
     bad = [pp for pp in d["pops"] if pp["residenceId"] not in ids or pp["jobId"] not in ids]
     check(not bad, f"demand: pop ids resolve ({len(bad)} bad)")

@@ -156,20 +156,12 @@ class Settings:
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)
     debug_port: int = env_int("RMSP_DEBUG_PORT", 9222)
     route_workers: int = env_int("RMSP_ROUTE_WORKERS", 16)
-    # Douglas-Peucker tolerance on the routed path (degrees). ~80 m keeps the road shape
-    # readable; paired with OSRM overview=full so fidelity is controlled here. Only used when
-    # straight_path_geometry is off.
-    path_simplify_eps: float = env_float("RMSP_PATH_SIMPLIFY_EPS", 0.0008)
     # Drop commutes whose routed car distance is under this many metres — short, local trips
     # the metro can't realistically win. 0 disables the filter. The point index (popIds,
     # residents, jobs) is rebuilt afterwards and demand-less points are dropped.
     min_driving_distance_m: float = env_float("RMSP_MIN_DRIVING_DISTANCE_M", 2000.0)
-    # The game draws each commute as a straight line between its two points, so collapse
-    # drivingPath to [origin, destination] instead of Douglas-Peucker — same look, far smaller.
-    # The real OSRM drivingSeconds/drivingDistance are kept. False keeps the road-following line.
-    straight_path_geometry: bool = env_bool("RMSP_STRAIGHT_PATH_GEOMETRY", True)
-    # Skip OSRM and connect each pop's two points with a direct segment (distance from the
-    # equirectangular metric, seconds from route_straight_speed_kmh). Near-instant, no geometry.
+    # Skip OSRM and use the straight-line distance between each pop's two points (distance from the
+    # equirectangular metric, seconds from route_straight_speed_kmh). Near-instant.
     route_straight_line: bool = env_bool("RMSP_ROUTE_STRAIGHT_LINE", False)
     route_straight_speed_kmh: float = env_float("RMSP_ROUTE_STRAIGHT_SPEED_KMH", 30.0)
 

@@ -53,9 +53,11 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
 - **What the game reads (1.8).** Only `buildings_index.bin` (no JSON index).
   Optional extras it picks up from `cities/data/<CODE>/`: `walk_graph.bin.gz`
   (SBWG v1; without it walks fall back to straight lines), `building_tags.json`,
-  `ocean_depth_index.json`, `foundations.pmtiles` and `terrain_dem.pmtiles`
+  `ocean_depth_index.json`, `foundations.pmtiles`, `terrain_dem.pmtiles`
   (Terrarium 256 px PNG, z6–13, served as `map://<CODE>/terrain/...` when the
-  player turns 3D terrain on; a missing tile renders flat). Tiles must carry the layers
+  player turns 3D terrain on; a missing tile renders flat) and `coastline.geojson`
+  (`water` polygons drawn by the force-directed schematic; without it its water
+  toggle switches off). Tiles must carry the layers
   the game style reads: `parks` (with `area`), `airports` (`aeroway`, and a
   named point per aerodrome for labels), `commercial` (`type=college` for
   colleges), `buildings` (`height`, `id`). The game serves a registered city's

@@ -57,6 +57,14 @@ def validate() -> bool:
             f"walk graph: size matches header ({walk_header.node_count} nodes)",
         )
 
+    coastline = _load("coastline.geojson.gz")
+    check(
+        coastline["type"] == "FeatureCollection"
+        and bool(coastline["features"])
+        and all(f["geometry"]["type"] == "MultiPolygon" for f in coastline["features"]),
+        f"coastline: {len(coastline['features'])} water MultiPolygons",
+    )
+
     terrain_path = settings.tiles_dir / "terrain_dem.pmtiles"
     terrain_ok = terrain_path.exists()
     if terrain_ok:

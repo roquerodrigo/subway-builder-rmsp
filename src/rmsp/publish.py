@@ -31,7 +31,11 @@ DATA_FILES = (
     "roads.geojson.gz",
     "runways_taxiways.geojson.gz",
 )
-OPTIONAL_DATA_FILES = ("ocean_depth_index.json.gz", "building_tags.json.gz")
+OPTIONAL_DATA_FILES = (
+    "ocean_depth_index.json.gz",
+    "building_tags.json.gz",
+    "coastline.geojson.gz",
+)
 RAILYARD_MARKER = ".railyard_asset"
 
 

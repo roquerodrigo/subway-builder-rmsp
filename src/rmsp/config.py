@@ -158,6 +158,10 @@ class Settings:
     terrain_minzoom: int = 6
     terrain_maxzoom: int = 13
 
+    # Water bodies drawn behind the schematic network diagram.
+    coastline_minimum_area_m2: float = env_float("RMSP_COASTLINE_MIN_AREA_M2", 200_000.0)
+    coastline_simplify_degrees: float = env_float("RMSP_COASTLINE_SIMPLIFY_DEG", 0.0003)
+
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)

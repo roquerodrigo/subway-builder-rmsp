@@ -26,6 +26,7 @@ subway-builder-rmsp/
 │   ├── map_generator.py  #   ajustes do depot às camadas que o jogo 1.8 lê
 │   ├── building_index.py #   ids e alturas dos prédios no índice + building_tags
 │   ├── tile_layers.py    #   camadas parks/airports e rótulos de aeroporto nos tiles
+│   ├── terrain.py        #   relevo 3D (terrain_dem.pmtiles)
 │   ├── walk_graph.py     #   malha de pedestres (walk_graph.bin.gz) a partir do OSM
 │   ├── demand.py         #   baixa o demand_data da release do subway-builder-rmsp-demand-data
 │   ├── specials.py       #   pontos de demanda especial (aeroportos por padrão) via depot
@@ -86,7 +87,7 @@ Ou passo a passo:
 
 ```bash
 uv run rmsp sources     # baixa o PBF (Geofabrik) e recorta no bbox
-uv run rmsp generate    # depot: ruas/prédios/água/aeroportos/PMTiles -> data/build + data/tiles
+uv run rmsp generate    # depot + relevo -> data/build + data/tiles
 uv run rmsp walkgraph   # malha de pedestres -> data/build/walk_graph.bin.gz
 uv run rmsp demand      # baixa o demand_data.json da release do subway-builder-rmsp-demand-data
 uv run rmsp specials    # injeta os aeroportos (ou todos os POIs com RMSP_SPECIAL_DEMAND=1)
@@ -119,6 +120,7 @@ Tudo fica em `cities/data/RMSP/`, com os nomes que o jogo procura:
 | `walk_graph.bin.gz` | malha de pedestres: o jogo leva os passageiros pelas ruas até as estações (sem ela, a caminhada seria em linha reta) |
 | `roads.geojson.gz`, `runways_taxiways.geojson.gz` | ruas e pistas |
 | `ocean_depth_index.json.gz` | profundidade das represas para construir sob a água |
+| `terrain_dem.pmtiles` | relevo (Terrarium, zoom 6–13): com o terreno 3D ligado nas configurações, o mapa ganha a Serra do Mar, a Cantareira e o sombreamento do relevo |
 | `tiles.pmtiles` | mapa base com as camadas do jogo: prédios (com `id`), `parks`, `airports` (com rótulos), `commercial`, água, rótulos de cidade/bairro |
 
 ### Demanda

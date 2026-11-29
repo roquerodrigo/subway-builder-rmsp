@@ -57,6 +57,13 @@ def validate() -> bool:
             f"walk graph: size matches header ({walk_header.node_count} nodes)",
         )
 
+    terrain_path = settings.tiles_dir / "terrain_dem.pmtiles"
+    terrain_ok = terrain_path.exists()
+    if terrain_ok:
+        with open(terrain_path, "rb") as file:
+            terrain_ok = file.read(7) == b"PMTiles"
+    check(terrain_ok, "terrain: terrain_dem.pmtiles present")
+
     o = _load("ocean_depth_index.json.gz")
     check(set(o) >= {"cs", "bbox", "grid", "cells", "depths", "stats"}, "water: keys")
 

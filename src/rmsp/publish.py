@@ -56,9 +56,16 @@ def _tile_files() -> list[PackagedFile]:
     if not tiles.exists():
         raise RuntimeError(f"missing {tiles} — run `rmsp generate` first")
     files = [PackagedFile(tiles, f"{city_dir}/tiles.pmtiles")]
-    foundations = settings.tiles_dir / f"{settings.code}_foundations.pmtiles"
-    if foundations.exists():
-        files.append(PackagedFile(foundations, f"{city_dir}/foundations.pmtiles"))
+    optional_tiles = {
+        f"{settings.code}_foundations.pmtiles": "foundations.pmtiles",
+        "terrain_dem.pmtiles": "terrain_dem.pmtiles",
+    }
+    for source_name, destination_name in optional_tiles.items():
+        source = settings.tiles_dir / source_name
+        if source.exists():
+            files.append(PackagedFile(source, f"{city_dir}/{destination_name}"))
+        else:
+            log.warning("optional %s not built — skipping", source_name)
     return files
 
 

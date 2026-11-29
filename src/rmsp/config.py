@@ -150,6 +150,14 @@ class Settings:
     walk_graph_skipped_footways: frozenset[str] = frozenset({"sidewalk", "crossing"})
     walk_graph_minimum_component_nodes: int = env_int("RMSP_WALK_GRAPH_MIN_COMPONENT_NODES", 100)
 
+    # Terrarium elevation tiles; the game drapes the map over them when 3D terrain is on.
+    terrain_tiles_url: str = env_str(
+        "RMSP_TERRAIN_TILES_URL",
+        "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+    )
+    terrain_minzoom: int = 6
+    terrain_maxzoom: int = 13
+
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)

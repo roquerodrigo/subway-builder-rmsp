@@ -64,7 +64,12 @@ class Settings:
         "Região Metropolitana de São Paulo com demanda real da "
         "Pesquisa Origem-Destino do Metrô-SP.",
     )
-    # População declarada no config.json do bundle. 0 = a que o mapa de fato simula (Σ size
+    country: str = env_str("RMSP_COUNTRY", "BR")
+    country_label: str = env_str("RMSP_COUNTRY_LABEL", "Brazil")
+    country_emoji: str = env_str("RMSP_COUNTRY_EMOJI", "🇧🇷")
+    # One of the game's CITY_DIFFICULTIES: very-easy, easy, medium, hard, very-hard.
+    difficulty: str = env_str("RMSP_DIFFICULTY", "hard")
+    # População registrada pelo mod. 0 = a que o mapa de fato simula (Σ size
     # dos pops depois da escala de jogo e do descarte de trajetos curtos), que é o número que
     # dita o custo da simulação. Um valor > 0 sobrescreve (ex.: 22_800_000, Censo 2022 no bbox).
     population: int = env_int("RMSP_POPULATION", 0)
@@ -177,8 +182,16 @@ class Settings:
 
     @property
     def dist_dir(self) -> Path:
-        """Release artifacts (Railyard map .zip + Update JSON) — at the project root."""
+        """Release artifacts (the map .zip) — at the project root."""
         return PROJECT_ROOT / "dist"
+
+    @property
+    def game_data_dir(self) -> Path:
+        """The game's data folder (macOS default), where `rmsp install` copies the map."""
+        configured = os.environ.get("RMSP_GAME_DATA_DIR")
+        if configured:
+            return Path(configured).expanduser()
+        return Path.home() / "Library" / "Application Support" / "metro-maker4"
 
     @property
     def logs_dir(self) -> Path:

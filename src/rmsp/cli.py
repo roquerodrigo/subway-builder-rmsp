@@ -16,7 +16,7 @@ from rmsp.config import settings
 
 app = typer.Typer(
     add_completion=False,
-    help="Generate the RMSP city for Subway Builder (Railyard map bundle).",
+    help="Generate the RMSP city for Subway Builder.",
 )
 
 _state = {"verbose": False}
@@ -80,25 +80,29 @@ def cmd_validate() -> None:
 
 @app.command()
 def bundle(
-    version: str = typer.Option("1.0.0", help="release version (config.json + Update JSON)"),
-    repo: str = typer.Option(
-        "", help="GitHub repo URL for the download link, e.g. https://github.com/<owner>/<repo>"
-    ),
-    changelog: str = typer.Option("Primeira versão.", help="changelog for this version"),
+    version: str = typer.Option(..., help="release version, e.g. 6.0.0"),
 ) -> None:
-    """Package the Railyard map bundle (dist/<CODE>.zip + Update JSON)."""
-    publish.bundle(version=version, repo=repo or None, changelog=changelog)
+    """Package dist/<CODE>-<version>.zip, laid out like the game's data folder."""
+    publish.bundle(version)
+
+
+@app.command()
+def install(
+    version: str = typer.Option("0.0.0-dev", help="version written into the mod manifest"),
+    game_data_dir: Path = typer.Option(None, help="game data folder (default: RMSP_GAME_DATA_DIR)"),
+) -> None:
+    """Copy the mod and the data files into the game's data folder."""
+    publish.install(version, game_data_dir)
 
 
 @app.command(name="all")
 def cmd_all() -> None:
-    """Full pipeline: sources -> generate -> walkgraph -> demand -> [specials] -> routes -> validate.
+    """Full pipeline: sources, generate, walkgraph, demand, specials, routes, validate.
 
-    Demand is downloaded from the demand-data release (`demand`), not built here. Special
-    demand POIs are opt-in (RMSP_SPECIAL_DEMAND). `routes` also drops short commutes and
-    straightens the trip geometry (see its config knobs). Produces the validated data in
-    data/build + data/tiles; run `rmsp bundle` to package the Railyard map .zip you then
-    import locally into Railyard."""
+    Demand is downloaded from the demand-data release, the airports are added to it
+    (RMSP_AIRPORT_DEMAND; every POI with RMSP_SPECIAL_DEMAND), and `routes` drops the short
+    commutes. Produces the validated data in data/build + data/tiles; `rmsp install` copies
+    it into the game and `rmsp bundle` packages the release ZIP."""
     sources.acquire()
     generate.generate_base(verbose=_state["verbose"])
     walk_graph.generate()

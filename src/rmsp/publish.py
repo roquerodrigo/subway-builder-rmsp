@@ -29,6 +29,7 @@ log = logging.getLogger(__name__)
 _DATA_FILES = (
     "demand_data.json.gz",
     "buildings_index.bin.gz",
+    "walk_graph.bin.gz",
     "roads.geojson.gz",
     "runways_taxiways.geojson.gz",
 )

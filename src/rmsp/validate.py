@@ -8,6 +8,7 @@ import struct
 from pathlib import Path
 
 from rmsp import geojson
+from rmsp.walk_graph import WalkGraphBinary
 from rmsp.config import settings
 
 log = logging.getLogger(__name__)
@@ -43,6 +44,17 @@ def validate() -> bool:
             head = f.read(5)
         magic, ver = struct.unpack("<IB", head)
         check(magic == _BIN_MAGIC and ver == _BIN_VERSION, "buildings.bin: header magic+version")
+
+    walk_path = settings.build_dir / "walk_graph.bin.gz"
+    check(walk_path.exists(), "walk graph: present")
+    if walk_path.exists():
+        walk_data = gzip.decompress(walk_path.read_bytes())
+        walk_header = WalkGraphBinary.read_header(walk_data)
+        check(walk_header.version == WalkGraphBinary.VERSION, "walk graph: version")
+        check(
+            WalkGraphBinary.expected_size(walk_header) == len(walk_data),
+            f"walk graph: size matches header ({walk_header.node_count} nodes)",
+        )
 
     o = _load("ocean_depth_index.json.gz")
     check(set(o) >= {"cs", "bbox", "grid", "cells", "depths", "stats"}, "water: keys")

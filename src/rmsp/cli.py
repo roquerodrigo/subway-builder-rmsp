@@ -11,7 +11,7 @@ from pathlib import Path
 
 import typer
 
-from rmsp import demand, generate, publish, routing, sources, specials, validate
+from rmsp import demand, generate, publish, routing, sources, specials, validate, walk_graph
 from rmsp.config import settings
 
 app = typer.Typer(
@@ -39,6 +39,12 @@ def cmd_generate() -> None:
     """Generate the non-demand files via depot (roads, buildings index, airports,
     ocean_depth, PMTiles) into data/build + data/tiles."""
     generate.generate_base(verbose=_state["verbose"])
+
+
+@app.command(name="walkgraph")
+def cmd_walk_graph() -> None:
+    """Build the pedestrian walk graph (walk_graph.bin.gz) from the clipped OSM PBF."""
+    walk_graph.generate()
 
 
 @app.command(name="demand")
@@ -83,7 +89,7 @@ def bundle(
 
 @app.command(name="all")
 def cmd_all() -> None:
-    """Full pipeline: sources -> generate -> demand -> [specials] -> routes -> validate.
+    """Full pipeline: sources -> generate -> walkgraph -> demand -> [specials] -> routes -> validate.
 
     Demand is downloaded from the demand-data release (`demand`), not built here. Special
     demand POIs are opt-in (RMSP_SPECIAL_DEMAND). `routes` also drops short commutes and
@@ -92,6 +98,7 @@ def cmd_all() -> None:
     import locally into Railyard."""
     sources.acquire()
     generate.generate_base(verbose=_state["verbose"])
+    walk_graph.generate()
     demand.fetch()
     if settings.special_demand:
         specials.add_specials()

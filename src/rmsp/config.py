@@ -117,6 +117,15 @@ class Settings:
     # curated POIs are opt-in (RMSP_SPECIAL_DEMAND=1).
     special_demand: bool = env_bool("RMSP_SPECIAL_DEMAND", False)
 
+    walk_graph_highways: frozenset[str] = frozenset({
+        "footway", "path", "pedestrian", "steps", "living_street", "residential", "service",
+        "unclassified", "tertiary", "tertiary_link", "secondary", "secondary_link", "primary",
+        "primary_link", "trunk", "trunk_link", "track", "corridor",
+    })
+    walk_graph_foot_only_highways: frozenset[str] = frozenset({"cycleway", "bridleway"})
+    walk_graph_skipped_footways: frozenset[str] = frozenset({"sidewalk", "crossing"})
+    walk_graph_minimum_component_nodes: int = env_int("RMSP_WALK_GRAPH_MIN_COMPONENT_NODES", 100)
+
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)

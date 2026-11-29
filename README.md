@@ -125,7 +125,8 @@ Tudo fica em `cities/data/RMSP/`, com os nomes que o jogo procura:
 
 A demanda de commuters é modelada no projeto
 [subway-builder-rmsp-demand-data](https://github.com/roquerodrigo/subway-builder-rmsp-demand-data)
-e baixada pronta da release. Sobre ela o RMSP:
+e baixada pronta da release, no pacote com **100% das viagens observadas** (35,7 milhões de
+viagens/dia; 22,4 milhões depois do descarte dos trajetos curtos). Sobre ela o RMSP:
 
 - **`specials`** — injeta os **aeroportos** (Guarulhos, Congonhas, Campo de Marte) como pontos
   `AIR_*`, que o jogo trata com horários próprios; a demanda publicada não os tem. Com
@@ -139,7 +140,7 @@ e baixada pronta da release. Sobre ela o RMSP:
 
 | Var | Default | Efeito |
 |---|---|---|
-| `RMSP_DEMAND_URL` | release v3.0.0 | asset `demand_data.json.gz` baixado pelo `demand` |
+| `RMSP_DEMAND_URL` | release v4.0.0-rc.1, pacote 100% | pacote de demanda baixado pelo `demand` (zip de um dimensionamento ou `demand_data.json.gz`) |
 | `RMSP_AIRPORT_DEMAND` | `1` | injeta a demanda dos aeroportos |
 | `RMSP_SPECIAL_DEMAND` | `0` | injeta todos os POIs de demanda especial |
 | `RMSP_MIN_DRIVING_DISTANCE_M` | `2000` | descarta commutes de carro abaixo disso (0 desliga) |

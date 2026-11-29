@@ -71,8 +71,10 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
   depot's indexed buildings back to the cleaned features by bounds and appends
   the heights + ids sections (flags 3) the game uses for `demolishedOsmIds`.
 - **Demand comes from another repo.** `RMSP_DEMAND_URL` pins a
-  `subway-builder-rmsp-demand-data` release asset (`demand_data.json.gz`);
-  a schema change there breaks `validate.py`'s exact key checks.
+  `subway-builder-rmsp-demand-data` release asset: one zip per sizing (5–100% of
+  the observed trips; the default is the 100% package) whose
+  `demand_data.json.gz` is kept, or a bare `demand_data.json.gz`. A schema
+  change there breaks `validate.py`'s exact key checks.
 - **OD demand invariant**: `points.residents`/`points.jobs` are the
   commute-matrix marginals (Σ `pop.size` by home / by workplace zone), **not**
   the zone's total population — the game requires

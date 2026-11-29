@@ -72,10 +72,12 @@ class Settings:
     # 0 = the simulated Σ pop.size after short commutes are dropped, which drives the
     # simulation cost.
     population: int = env_int("RMSP_POPULATION", 0)
-    center_lat: float = env_float("RMSP_CENTER_LAT", -23.5505)  # Praça da Sé
-    center_lng: float = env_float("RMSP_CENTER_LNG", -46.6333)
-    zoom: float = env_float("RMSP_ZOOM", 9)  # abre enquadrando a RMSP inteira
-    min_zoom: float = env_float("RMSP_MIN_ZOOM", 8)  # permite afastar até ver toda a região
+    center_lat: float = env_float("RMSP_CENTER_LAT", -23.625)
+    center_lng: float = env_float("RMSP_CENTER_LNG", -46.45)
+    zoom: float = env_float("RMSP_ZOOM", 9.78)
+    # The bbox fills a full HD (1920x1080) window at this zoom, so zooming out never shows
+    # the empty area around the map.
+    min_zoom: float = env_float("RMSP_MIN_ZOOM", 9.78)
     # Cobre todo o extent da Pesquisa OD 2023 (527 zonas) + ~1 km de margem: Embu (O) a Mogi
     # (L), Franco da Rocha (N) à borda da Billings (S). (min_lng, min_lat, max_lng, max_lat)
     bbox: tuple[float, float, float, float] = (-47.22, -24.08, -45.68, -23.17)

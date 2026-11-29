@@ -148,8 +148,11 @@ def _collect() -> None:
             shutil.copy2(src, build_dir / name)
         else:
             log.warning("depot did not produce %s — skipping", name)
-    pmtiles = f"{settings.code}.pmtiles"
-    shutil.copy2(city_dir / pmtiles, settings.tiles_dir / pmtiles)
+    for pmtiles in (f"{settings.code}.pmtiles", f"{settings.code}_foundations.pmtiles"):
+        if (city_dir / pmtiles).exists():
+            shutil.copy2(city_dir / pmtiles, settings.tiles_dir / pmtiles)
+        else:
+            log.warning("depot did not produce %s — skipping", pmtiles)
 
 
 def generate_base(verbose: bool = False) -> None:
@@ -159,7 +162,7 @@ def generate_base(verbose: bool = False) -> None:
     -> labels) followed by the collect step. Produces in ``data/build/``:
     ``buildings_index.bin.gz``, ``roads.geojson.gz``,
     ``runways_taxiways.geojson.gz``, ``ocean_depth_index.json.gz``; and
-    ``data/tiles/<CODE>.pmtiles``.
+    ``data/tiles/<CODE>.pmtiles`` + ``<CODE>_foundations.pmtiles``.
     """
     g = _mapgen(verbose)
     g.extract_base_data()

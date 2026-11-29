@@ -4,7 +4,13 @@ import mapbox_vector_tile
 import mercantile
 import pytest
 
-from rmsp.tile_layers import AirportLabel, label_points, square_metres_per_unit, with_game_layers
+from rmsp.tile_layers import (
+    AirportLabel,
+    is_labelled_airport,
+    label_points,
+    square_metres_per_unit,
+    with_game_layers,
+)
 
 SQUARE = {"type": "Polygon", "coordinates": [[[0, 0], [1000, 0], [1000, 1000], [0, 1000], [0, 0]]]}
 
@@ -58,3 +64,11 @@ def test_unit_area_shrinks_with_zoom():
     assert square_metres_per_unit(13, 4645) == pytest.approx(
         4 * square_metres_per_unit(14, 9290), rel=1e-3
     )
+
+
+def test_only_coded_aerodromes_get_labels():
+    assert is_labelled_airport({"aeroway": "aerodrome", "name": "Congonhas", "iata": "CGH"})
+    assert not is_labelled_airport(
+        {"aeroway": "aerodrome", "name": "Fazenda Irohy", "icao": "SDIH"}
+    )
+    assert not is_labelled_airport({"aeroway": "helipad", "name": "Heliponto", "iata": "XXX"})

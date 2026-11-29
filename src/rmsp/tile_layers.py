@@ -4,8 +4,8 @@ depot keeps parks and aerodromes inside its ``landuse`` layer, which the game ig
 the city drew neither and showed no airport names. This step copies them into the layers
 the style expects: ``parks`` with each piece's ``area`` (the style splits large and small
 parks at 100 000 m²) and ``airports`` with ``aeroway=aerodrome``, plus one named point per
-aerodrome for the airport labels. It rewrites depot's tile database in place, before the
-building tiles are merged in.
+aerodrome with an IATA code for the airport labels. It rewrites depot's tile database in
+place, before the building tiles are merged in.
 """
 
 from __future__ import annotations
@@ -40,8 +40,13 @@ class AirportLabel:
     latitude: float
 
 
+def is_labelled_airport(tags: dict) -> bool:
+    """Named aerodromes with an IATA code: airports, not the ICAO-only private airstrips."""
+    return tags.get("aeroway") == "aerodrome" and bool(tags.get("name")) and bool(tags.get("iata"))
+
+
 def airport_labels(pbf: Path, work_dir: Path) -> list[AirportLabel]:
-    """One label point per named OSM aerodrome in the clipped PBF."""
+    """One label point per IATA-coded OSM aerodrome in the clipped PBF."""
     filtered = work_dir / "aerodromes.osm.pbf"
     exported = work_dir / "aerodromes.geojsonseq"
     external.run(
@@ -55,8 +60,10 @@ def airport_labels(pbf: Path, work_dir: Path) -> list[AirportLabel]:
             if not line:
                 continue
             feature = json.loads(line)
-            name = feature["properties"].get("name")
-            if not name or feature["properties"].get("aeroway") != "aerodrome" or name in labels:
+            if not is_labelled_airport(feature["properties"]):
+                continue
+            name = feature["properties"]["name"]
+            if name in labels:
                 continue
             point = shape(feature["geometry"]).representative_point()
             labels[name] = AirportLabel(name, point.x, point.y)

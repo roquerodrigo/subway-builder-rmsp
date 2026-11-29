@@ -167,7 +167,8 @@ A lista completa, com os defaults, está em [`.env.example`](.env.example).
 - **Mod mínimo**: o jogo 1.8 serve sozinho os arquivos e os tiles de
   `cities/data/<CÓDIGO>/` para qualquer cidade registrada; o mod só chama `registerCity`
   (nome, visão inicial, população, país, dificuldade e o preview da tela de novo jogo) e
-  cria a aba do país.
+  cria a aba do país. O jogo só traz a bandeira de alguns países e mostra os outros pela
+  sigla, então o mod troca a sigla "BR" pela bandeira do Brasil.
 - **Prédios**: o campo de fundação do índice é a **profundidade de fundação** (subsolos) que o
   jogo lê ao tunelar sob prédios — não os andares acima. Os ids são numerados no pré-filtro e
   compartilhados entre o índice e os tiles.

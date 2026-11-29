@@ -32,3 +32,14 @@ def test_city_points_the_preview_at_an_embedded_webp():
     city = game_mod.city(42, b"RIFF\x00\x00\x00\x00WEBP")
     assert city["mapImageUrl"] == "data:image/webp;base64,UklGRgAAAABXRUJQ"
     assert "mapImageUrl" not in game_mod.city(42)
+
+
+def test_script_swaps_the_country_code_placeholder_for_its_flag():
+    script = game_mod.script(42)
+    assert 'const code = "BR";' in script
+    assert "MutationObserver" in script
+    assert 'viewBox=\\"0 0 513 342\\"' in script
+
+
+def test_country_without_a_flag_gets_no_patch():
+    assert game_mod.flag_patch("XX") == ""

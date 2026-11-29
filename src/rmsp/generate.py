@@ -22,19 +22,32 @@ import logging
 import shutil
 from pathlib import Path
 
+from rmsp import building_index
 from rmsp.config import settings
 
 log = logging.getLogger(__name__)
 
 
-def _mapgen(verbose: bool):
-    """Construct a depot MapGen from settings. depot writes to ``<outputdir>/<CODE>/``."""
+def _game_map_generator_class():
     from depot.maps import MapGen
 
-    settings.ensure_dirs()  # data/ (outputdir) + build/ + tiles/ + sources/
+    class GameMapGenerator(MapGen):
+        """depot's MapGen with the building tiles keeping the per-building ``id``."""
+
+        def _run_command(self, cmd, cwd=None):
+            if isinstance(cmd, list) and cmd[:1] == ["tippecanoe"] and "--layer=buildings" in cmd:
+                cmd = [*cmd, "--include=id"]
+            return super()._run_command(cmd, cwd=cwd)
+
+    return GameMapGenerator
+
+
+def _mapgen(verbose: bool):
+    """Construct the map generator from settings. depot writes to ``<outputdir>/<CODE>/``."""
+    settings.ensure_dirs()
     if not settings.pbf.exists():
         raise RuntimeError(f"missing {settings.pbf} — run `rmsp sources` first")
-    return MapGen(
+    return _game_map_generator_class()(
         city=settings.code,
         bbox=list(settings.bbox),
         osmpbf=str(settings.pbf),
@@ -54,48 +67,64 @@ def _mapgen(verbose: bool):
     )
 
 
-def _prefilter_buildings(src: Path) -> Path:
-    """Drop sub-``bldg_prefilter_m2`` structures from depot's Overture ``buildings.geojson``
-    before mapshaper. Overture emits ~7M tiny features for the whole metro and mapshaper's
-    ``-clean`` OOMs loading them all; cutting below a guard threshold (under the map's final
-    ``bldg_area_min_m2``) leaves mapshaper's own filter to make the identical final cut on a
-    fraction of the input. Streams line-by-line (one Feature per line) so memory stays flat.
+def _exterior_area_m2(geometry: dict) -> float:
+    coordinates = geometry["coordinates"]
+    ring = coordinates[0][0] if geometry["type"] == "MultiPolygon" else coordinates[0]
+    doubled_area = 0.0
+    for i in range(len(ring) - 1):
+        doubled_area += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
+    return abs(doubled_area) * 0.5 * settings.m_per_deg_lat * settings.m_per_deg_lng
 
-    Area is the exterior-ring shoelace in deg² scaled by the local m/deg factors — a fast
-    equirectangular approximation, well within tolerance for a size cull.
+
+def _prefilter_buildings(src: Path) -> Path:
+    """Drop sub-``bldg_prefilter_m2`` structures and number the rest.
+
+    Overture emits ~7M tiny features for the whole metro and mapshaper's ``-clean`` OOMs on
+    them; a guard threshold under ``bldg_area_min_m2`` leaves depot's own filter to make the
+    final cut. Each kept building gets a numeric ``id`` (replacing Overture's string id),
+    shared by the buildings index and the building tiles. Streams one feature per line.
     """
-    mlat, mlng = settings.m_per_deg_lat, settings.m_per_deg_lng
-    thresh = settings.bldg_prefilter_m2
     dst = src.with_name("buildings_prefiltered.geojson")
     kept = total = 0
     with open(src, encoding="utf-8") as fin, open(dst, "w", encoding="utf-8") as fout:
         fout.write('{"type":"FeatureCollection","name":"buildings","features":[\n')
-        first = True
         for line in fin:
-            s = line.strip().rstrip(",")
-            if not (s.startswith("{") and '"Feature"' in s[:40]):
-                continue  # header / bracket lines
+            text = line.strip().rstrip(",")
+            if not (text.startswith("{") and '"Feature"' in text[:40]):
+                continue
             total += 1
             try:
-                geom = json.loads(s)["geometry"]
-                coords = geom["coordinates"]
-                # exterior ring: Polygon -> coords[0]; MultiPolygon -> first polygon's coords[0][0]
-                ring = coords[0][0] if geom["type"] == "MultiPolygon" else coords[0]
+                feature = json.loads(text)
+                area = _exterior_area_m2(feature["geometry"])
             except (json.JSONDecodeError, KeyError, IndexError, TypeError):
                 continue
-            a = 0.0
-            for i in range(len(ring) - 1):
-                a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
-            if abs(a) * 0.5 * mlat * mlng < thresh:
+            if area < settings.bldg_prefilter_m2:
                 continue
-            fout.write(s if first else ",\n" + s)
-            first = False
             kept += 1
+            properties = feature.get("properties") or {}
+            feature["properties"] = {
+                "id": kept,
+                "height": properties.get("height"),
+                "name": properties.get("name"),
+            }
+            if kept > 1:
+                fout.write(",\n")
+            fout.write(json.dumps(feature, ensure_ascii=False, separators=(",", ":")))
         fout.write("\n]}\n")
     log.info(
-        "pre-filtered buildings: kept %d / %d (>= %.0f m²) -> %s", kept, total, thresh, dst.name
+        "pre-filtered buildings: kept %d / %d (>= %.0f m²) -> %s",
+        kept, total, settings.bldg_prefilter_m2, dst.name,
     )
     return dst
+
+
+def _add_building_ids() -> None:
+    city_dir = settings.data_dir / settings.code
+    building_index.add_heights_and_ids(
+        city_dir / "buildings_cleaned.json",
+        city_dir / "buildings_index.bin",
+        settings.build_dir / "building_tags.json.gz",
+    )
 
 
 def _gzip_to(src: Path, dst: Path) -> None:
@@ -143,15 +172,13 @@ def generate_base(verbose: bool = False) -> None:
     """
     g = _mapgen(verbose)
     g.extract_base_data()
-    # Pre-filter the Overture buildings before process_buildings' mapshaper step (which OOMs
-    # on the whole-metro ~7M features). Reuse depot's cached buildings.geojson if present,
-    # else let depot fetch it; then point depot at the reduced file.
     raw = settings.data_dir / settings.code / "buildings.geojson"
     if not raw.exists():
-        g._fetch_overture_buildings()  # depot writes buildings.geojson + sets g.buildings_geojson
+        g._fetch_overture_buildings()
         raw = Path(g.buildings_geojson)
     g.buildings_geojson = str(_prefilter_buildings(raw))
     g.process_buildings()
+    _add_building_ids()
     g.process_roads_and_aeroways()
     g.generate_pmtiles()
     g.add_labels()

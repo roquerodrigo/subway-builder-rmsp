@@ -33,7 +33,7 @@ _DATA_FILES = (
     "roads.geojson.gz",
     "runways_taxiways.geojson.gz",
 )
-_OPTIONAL_DATA_FILES = ("ocean_depth_index.json.gz",)
+_OPTIONAL_DATA_FILES = ("ocean_depth_index.json.gz", "building_tags.json.gz")
 
 
 def simulated_population() -> int:

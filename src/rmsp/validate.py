@@ -41,9 +41,10 @@ def validate() -> bool:
     check(binp.exists(), "buildings.bin: present")
     if binp.exists():
         with gzip.open(binp, "rb") as f:
-            head = f.read(5)
-        magic, ver = struct.unpack("<IB", head)
+            head = f.read(6)
+        magic, ver, flags = struct.unpack("<IBB", head)
         check(magic == _BIN_MAGIC and ver == _BIN_VERSION, "buildings.bin: header magic+version")
+        check(flags & 3 == 3, "buildings.bin: heights and ids")
 
     walk_path = settings.build_dir / "walk_graph.bin.gz"
     check(walk_path.exists(), "walk graph: present")

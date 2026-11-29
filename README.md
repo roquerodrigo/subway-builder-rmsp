@@ -24,8 +24,9 @@ subway-builder-rmsp/
 │   ├── sources.py        #   download do PBF (Geofabrik) + clip no bbox (osmium)
 │   ├── generate.py       #   arquivos não-demanda via depot (ruas/prédios/água/aeroportos/PMTiles)
 │   ├── map_generator.py  #   ajustes do depot às camadas que o jogo 1.8 lê
-│   ├── building_index.py #   ids e alturas dos prédios no índice + building_tags
+│   ├── building_index.py #   ids e alturas dos prédios no índice
 │   ├── tile_layers.py    #   camadas parks/airports e rótulos de aeroporto nos tiles
+│   ├── building_tags.py  #   tags OSM dos prédios (nome, tipo, endereço…) pelo id do índice
 │   ├── coastline.py      #   água do mapa esquemático (coastline.geojson)
 │   ├── terrain.py        #   relevo 3D (terrain_dem.pmtiles)
 │   ├── walk_graph.py     #   malha de pedestres (walk_graph.bin.gz) a partir do OSM
@@ -88,7 +89,7 @@ Ou passo a passo:
 
 ```bash
 uv run rmsp sources     # baixa o PBF (Geofabrik) e recorta no bbox
-uv run rmsp generate    # depot + relevo e água do esquemático -> data/build + data/tiles
+uv run rmsp generate    # depot + relevo, água do esquemático e tags dos prédios -> data/build + data/tiles
 uv run rmsp walkgraph   # malha de pedestres -> data/build/walk_graph.bin.gz
 uv run rmsp demand      # baixa o demand_data.json da release do subway-builder-rmsp-demand-data
 uv run rmsp specials    # injeta os aeroportos (ou todos os POIs com RMSP_SPECIAL_DEMAND=1)
@@ -117,7 +118,7 @@ Tudo fica em `cities/data/RMSP/`, com os nomes que o jogo procura:
 |---|---|
 | `demand_data.json.gz` | pontos e grupos de passageiros (Σ residents == Σ jobs == Σ pop.size) |
 | `buildings_index.bin.gz` | prédios para colisão, com alturas e ids — um prédio demolido pela obra some do mapa 3D e não volta a colidir |
-| `building_tags.json.gz` | nome dos prédios nomeados, pelo mesmo id |
+| `building_tags.json.gz` | tags OSM dos prédios (nome, tipo, amenity, loja, endereço, marca…), pelo mesmo id — os mods as leem pela API de prédios do jogo |
 | `coastline.geojson.gz` | represas, rios e mar desenhados atrás das linhas no mapa esquemático |
 | `walk_graph.bin.gz` | malha de pedestres: o jogo leva os passageiros pelas ruas até as estações (sem ela, a caminhada seria em linha reta) |
 | `roads.geojson.gz`, `runways_taxiways.geojson.gz` | ruas e pistas |

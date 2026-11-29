@@ -52,12 +52,13 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
   `Settings`, not scattered across modules.
 - **What the game reads (1.8).** Only `buildings_index.bin` (no JSON index).
   Optional extras it picks up from `cities/data/<CODE>/`: `walk_graph.bin.gz`
-  (SBWG v1; without it walks fall back to straight lines), `building_tags.json`,
-  `ocean_depth_index.json`, `foundations.pmtiles`, `terrain_dem.pmtiles`
-  (Terrarium 256 px PNG, z6–13, served as `map://<CODE>/terrain/...` when the
-  player turns 3D terrain on; a missing tile renders flat) and `coastline.geojson`
-  (`water` polygons drawn by the force-directed schematic; without it its water
-  toggle switches off). Tiles must carry the layers
+  (SBWG v1; without it walks fall back to straight lines), `building_tags.json`
+  (only exposed to mods through the buildings API), `ocean_depth_index.json`,
+  `foundations.pmtiles`, `terrain_dem.pmtiles` (Terrarium 256 px PNG, z6–13,
+  served as `map://<CODE>/terrain/...` when the player turns 3D terrain on; a
+  missing tile renders flat) and `coastline.geojson` (`water` polygons drawn by
+  the force-directed schematic; without it its water toggle switches off).
+  Tiles must carry the layers
   the game style reads: `parks` (with `area`), `airports` (`aeroway`, and a
   named point per aerodrome for labels), `commercial` (`type=college` for
   colleges), `buildings` (`height`, `id`). The game serves a registered city's
@@ -74,6 +75,8 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
   replacing Overture's string id). `building_index.add_heights_and_ids` matches
   depot's indexed buildings back to the cleaned features by bounds and appends
   the heights + ids sections (flags 3) the game uses for `demolishedOsmIds`.
+  Overture carries no OSM ids, so `building_tags` matches each described OSM
+  building to the smallest indexed building containing its interior point.
 - **Demand comes from another repo.** `RMSP_DEMAND_URL` pins a
   `subway-builder-rmsp-demand-data` release asset: one zip per sizing (5–100% of
   the observed trips; the default is the 100% package) whose

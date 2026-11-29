@@ -1,4 +1,4 @@
-"""Per-building ids and heights in the game's buildings index, plus the building tags.
+"""Per-building ids and heights in the game's buildings index.
 
 depot writes ``buildings_index.bin`` without the optional sections. Game 1.8 reads two of
 them: the heights and the ids it records when track construction demolishes a building
@@ -115,21 +115,22 @@ def _height(properties: dict) -> float:
     return height if height > 0 else DEFAULT_HEIGHT_M
 
 
-def add_heights_and_ids(cleaned_geojson: Path, index_path: Path, tags_path: Path) -> None:
-    """Rewrite ``index_path`` (and its ``.gz``) with heights and ids; write the tags."""
+def indexed_features(cleaned_geojson: Path, index_path: Path) -> list[dict]:
     index = BuildingIndexBinary(index_path.read_bytes())
-    features = json.loads(cleaned_geojson.read_text(encoding="utf-8"))["features"]
-    matched = match_features(index, features)
+    return match_features(
+        index, json.loads(cleaned_geojson.read_text(encoding="utf-8"))["features"]
+    )
+
+
+def add_heights_and_ids(cleaned_geojson: Path, index_path: Path) -> None:
+    """Rewrite ``index_path`` (and its ``.gz``) with the heights and ids sections."""
+    index = BuildingIndexBinary(index_path.read_bytes())
+    matched = match_features(
+        index, json.loads(cleaned_geojson.read_text(encoding="utf-8"))["features"]
+    )
     ids = [int(feature["properties"]["id"]) for feature in matched]
     heights = [_height(feature["properties"]) for feature in matched]
     data = index.with_heights_and_ids(heights, ids)
     index_path.write_bytes(data)
     Path(f"{index_path}.gz").write_bytes(gzip.compress(data, compresslevel=6))
-    tags = {
-        str(feature["properties"]["id"]): {"name": feature["properties"]["name"]}
-        for feature in matched
-        if feature["properties"].get("name")
-    }
-    with gzip.open(tags_path, "wt", encoding="utf-8", compresslevel=6) as file:
-        json.dump(tags, file, ensure_ascii=False, separators=(",", ":"))
-    log.info("buildings index: %d ids + heights, %d named buildings", len(ids), len(tags))
+    log.info("buildings index: %d ids + heights", len(ids))

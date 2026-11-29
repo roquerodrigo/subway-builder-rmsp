@@ -162,6 +162,46 @@ class Settings:
     coastline_minimum_area_m2: float = env_float("RMSP_COASTLINE_MIN_AREA_M2", 200_000.0)
     coastline_simplify_degrees: float = env_float("RMSP_COASTLINE_SIMPLIFY_DEG", 0.0003)
 
+    # OSM keys copied into building_tags; a building is kept when it has any of the
+    # describing keys.
+    building_tag_keys: frozenset[str] = frozenset(
+        {
+            "building",
+            "name",
+            "amenity",
+            "shop",
+            "office",
+            "tourism",
+            "leisure",
+            "healthcare",
+            "religion",
+            "sport",
+            "man_made",
+            "brand",
+            "operator",
+            "website",
+            "wikidata",
+            "addr:street",
+            "addr:housenumber",
+            "addr:postcode",
+            "addr:city",
+        }
+    )
+    building_describing_keys: frozenset[str] = frozenset(
+        {
+            "name",
+            "amenity",
+            "shop",
+            "office",
+            "tourism",
+            "leisure",
+            "healthcare",
+            "man_made",
+            "brand",
+            "addr:street",
+        }
+    )
+
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)

@@ -22,7 +22,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from rmsp import building_index, coastline, terrain
+from rmsp import building_index, building_tags, coastline, terrain
 from rmsp.config import settings
 
 log = logging.getLogger(__name__)
@@ -112,9 +112,7 @@ def _prefilter_buildings(src: Path) -> Path:
 def _add_building_ids() -> None:
     city_dir = settings.data_dir / settings.code
     building_index.add_heights_and_ids(
-        city_dir / "buildings_cleaned.json",
-        city_dir / "buildings_index.bin",
-        settings.build_dir / "building_tags.json.gz",
+        city_dir / "buildings_cleaned.json", city_dir / "buildings_index.bin"
     )
 
 
@@ -177,6 +175,7 @@ def generate_base(verbose: bool = False) -> None:
     g.generate_pmtiles()
     g.add_labels()
     _collect()
+    building_tags.generate()
     coastline.generate()
     terrain.generate()
     log.info("generated base files -> %s + %s", settings.build_dir, settings.tiles_dir)

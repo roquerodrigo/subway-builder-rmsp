@@ -90,7 +90,7 @@ uv run rmsp generate    # depot: ruas/prédios/água/aeroportos/PMTiles -> data/
 uv run rmsp walkgraph   # malha de pedestres -> data/build/walk_graph.bin.gz
 uv run rmsp demand      # baixa o demand_data.json da release do subway-builder-rmsp-demand-data
 uv run rmsp specials    # injeta os aeroportos (ou todos os POIs com RMSP_SPECIAL_DEMAND=1)
-uv run rmsp routes      # OSRM: tempo e distância de carro, descarta trajetos < 2 km
+uv run rmsp routes      # OSRM: tempo e distância de carro, descarta trajetos < 1 km
 uv run rmsp validate    # confere os arquivos contra o formato que o jogo lê
 ```
 
@@ -126,14 +126,14 @@ Tudo fica em `cities/data/RMSP/`, com os nomes que o jogo procura:
 A demanda de commuters é modelada no projeto
 [subway-builder-rmsp-demand-data](https://github.com/roquerodrigo/subway-builder-rmsp-demand-data)
 e baixada pronta da release, no pacote com **100% das viagens observadas** (35,7 milhões de
-viagens/dia; 22,4 milhões depois do descarte dos trajetos curtos). Sobre ela o RMSP:
+viagens/dia; 28,1 milhões depois do descarte dos trajetos curtos). Sobre ela o RMSP:
 
 - **`specials`** — injeta os **aeroportos** (Guarulhos, Congonhas, Campo de Marte) como pontos
   `AIR_*`, que o jogo trata com horários próprios; a demanda publicada não os tem. Com
   `RMSP_SPECIAL_DEMAND=1`, injeta todos os POIs curados de `specials.py` (universidades,
   shoppings, parques, estádios, hospitais…), ligados à população por gravidade.
 - **`routes`** — roteia cada commute na malha viária (OSRM, em paralelo) para obter
-  `drivingSeconds`/`drivingDistance` reais e **descarta os trajetos de carro < 2 km**. O jogo 1.8
+  `drivingSeconds`/`drivingDistance` reais e **descarta os trajetos de carro < 1 km**. O jogo 1.8
   não lê mais o `drivingPath` dos grupos, então nenhuma geometria é gravada.
 
 ### Variáveis de ambiente
@@ -143,7 +143,7 @@ viagens/dia; 22,4 milhões depois do descarte dos trajetos curtos). Sobre ela o 
 | `RMSP_DEMAND_URL` | release v4.0.0-rc.1, pacote 100% | pacote de demanda baixado pelo `demand` (zip de um dimensionamento ou `demand_data.json.gz`) |
 | `RMSP_AIRPORT_DEMAND` | `1` | injeta a demanda dos aeroportos |
 | `RMSP_SPECIAL_DEMAND` | `0` | injeta todos os POIs de demanda especial |
-| `RMSP_MIN_DRIVING_DISTANCE_M` | `2000` | descarta commutes de carro abaixo disso (0 desliga) |
+| `RMSP_MIN_DRIVING_DISTANCE_M` | `1000` | descarta commutes de carro abaixo disso (0 desliga) |
 | `RMSP_ROUTE_STRAIGHT_LINE` | `0` | distância em linha reta entre os pontos (pula o OSRM) |
 | `RMSP_WALK_GRAPH_MIN_COMPONENT_NODES` | `100` | descarta ilhas menores da malha de pedestres |
 | `RMSP_DIFFICULTY` | `hard` | dificuldade mostrada na seleção de cidade |

@@ -158,7 +158,7 @@ class Settings:
     # Drop commutes whose routed car distance is under this many metres — short, local trips
     # the metro can't realistically win. 0 disables the filter. The point index (popIds,
     # residents, jobs) is rebuilt afterwards and demand-less points are dropped.
-    min_driving_distance_m: float = env_float("RMSP_MIN_DRIVING_DISTANCE_M", 2000.0)
+    min_driving_distance_m: float = env_float("RMSP_MIN_DRIVING_DISTANCE_M", 1000.0)
     # Skip OSRM and use the straight-line distance between each pop's two points (distance from the
     # equirectangular metric, seconds from route_straight_speed_kmh). Near-instant.
     route_straight_line: bool = env_bool("RMSP_ROUTE_STRAIGHT_LINE", False)

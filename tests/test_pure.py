@@ -55,7 +55,6 @@ def test_prune_zero_threshold_keeps_everything():
     assert len(pruned["points"]) == 3
 
 
-
 def test_special_demand_selection(monkeypatch):
     import dataclasses
 

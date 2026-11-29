@@ -31,26 +31,60 @@ log = logging.getLogger(__name__)
 # ~80% da demanda no único ponto residencial vizinho. Menor = catchment mais amplo (POIs que
 # atraem da metrópole inteira: aeroporto, rodoviária, estádio, universidade, convenção).
 _EXP = {
-    "airport": 0.5, "outside_connection": 0.5, "heritage_site": 0.7, "events": 0.7,
-    "convention_center": 0.8, "sports_facility": 0.8, "resort": 0.8, "port": 0.7,
-    "amusement_park": 0.9, "aquarium": 0.9, "museum": 0.9, "zoo": 0.9, "university": 0.9,
-    "natural_feature": 0.9, "shopping_center": 1.0, "hospital": 1.0, "cultural_center": 1.0,
-    "government_facility": 1.0, "custom": 1.0, "military_base": 1.0, "bathhouse": 1.0,
-    "religious_institution": 1.1, "library": 1.1, "park": 1.1, "school": 1.2,
+    "airport": 0.5,
+    "outside_connection": 0.5,
+    "heritage_site": 0.7,
+    "events": 0.7,
+    "convention_center": 0.8,
+    "sports_facility": 0.8,
+    "resort": 0.8,
+    "port": 0.7,
+    "amusement_park": 0.9,
+    "aquarium": 0.9,
+    "museum": 0.9,
+    "zoo": 0.9,
+    "university": 0.9,
+    "natural_feature": 0.9,
+    "shopping_center": 1.0,
+    "hospital": 1.0,
+    "cultural_center": 1.0,
+    "government_facility": 1.0,
+    "custom": 1.0,
+    "military_base": 1.0,
+    "bathhouse": 1.0,
+    "religious_institution": 1.1,
+    "library": 1.1,
+    "park": 1.1,
+    "school": 1.2,
 }
 
 
 def _poi(type_, name, code, lon, lat, capacity, pop_size=150, **extra):
-    return {"type": type_, "name": name, "code": code, "location": [lon, lat],
-            "total_capacity": capacity, "pop_size": pop_size,
-            "exponent": _EXP[type_], **extra}
+    return {
+        "type": type_,
+        "name": name,
+        "code": code,
+        "location": [lon, lat],
+        "total_capacity": capacity,
+        "pop_size": pop_size,
+        "exponent": _EXP[type_],
+        **extra,
+    }
 
 
 # POIs reais da RMSP, um por tipo (sports_facility com 3 estádios). Todos atratores
 # (residential_split=0). Coordenadas [lon, lat] em WGS84, dentro do bbox da RMSP.
 POIS = [
-    _poi("airport", "Guarulhos", "GRU", -46.4731, -23.4356, 150000, 250,
-         required_locs=[[-46.6388, -23.5475]]),           # liga ao Centro
+    _poi(
+        "airport",
+        "Guarulhos",
+        "GRU",
+        -46.4731,
+        -23.4356,
+        150000,
+        250,
+        required_locs=[[-46.6388, -23.5475]],
+    ),  # liga ao Centro
     _poi("airport", "Congonhas", "CGH", -46.6556, -23.6266, 90000, 200),
     _poi("amusement_park", "Parque da Monica", "MONICA", -46.7016, -23.5735, 8000, 100),
     _poi("aquarium", "Aquario de Sao Paulo", "AQUASP", -46.6086, -23.5945, 6000, 100),
@@ -74,7 +108,6 @@ POIS = [
     _poi("university", "USP Cidade Universitaria", "USP", -46.7300, -23.5590, 90000, 250),
     _poi("events", "Autodromo de Interlagos", "INTERLAGOS", -46.6997, -23.7010, 60000, 250),
     _poi("zoo", "Zoologico de Sao Paulo", "ZOOSP", -46.6190, -23.6512, 12000, 150),
-
     # universidades
     _poi("university", "PUC-SP", "PUCSP", -46.6772, -23.5353, 20000, 150),
     _poi("university", "Mackenzie", "MACKENZIE", -46.6520, -23.5478, 40000, 200),
@@ -82,7 +115,6 @@ POIS = [
     _poi("university", "USP Leste (EACH)", "USPLESTE", -46.5000, -23.4830, 10000, 150),
     _poi("university", "Universidade Sao Judas", "SAOJUDAS", -46.5930, -23.5820, 15000, 150),
     _poi("university", "FMU", "FMU", -46.6390, -23.5720, 20000, 150),
-
     # shoppings
     _poi("shopping_center", "Shopping Iguatemi SP", "IGUATEMI", -46.6931, -23.5762, 40000, 200),
     _poi("shopping_center", "Shopping Morumbi", "SHMORUMBI", -46.6980, -23.6230, 50000, 200),
@@ -92,7 +124,6 @@ POIS = [
     _poi("shopping_center", "Shopping Villa-Lobos", "SHVILALOBOS", -46.7220, -23.5460, 30000, 150),
     _poi("shopping_center", "JK Iguatemi", "JKIGUATEMI", -46.6870, -23.6000, 30000, 150),
     _poi("shopping_center", "Shopping SP Market", "SPMARKET", -46.7070, -23.6640, 25000, 150),
-
     # parques
     _poi("park", "Parque Villa-Lobos", "PQVILALOBOS", -46.7230, -23.5460, 20000, 200),
     _poi("park", "Parque do Carmo", "PQCARMO", -46.4720, -23.5670, 15000, 150),
@@ -100,11 +131,9 @@ POIS = [
     _poi("park", "Parque da Juventude", "JUVENTUDE", -46.6250, -23.5060, 12000, 150),
     _poi("park", "Jardim Botanico", "JARDIMBOT", -46.6330, -23.6410, 8000, 100),
     _poi("park", "Parque do Povo", "PQPOVO", -46.6870, -23.5960, 10000, 120),
-
     # rodoviárias / conexões externas
     _poi("outside_connection", "Terminal Barra Funda", "BFUNDA", -46.6650, -23.5265, 35000, 200),
     _poi("outside_connection", "Terminal Jabaquara", "JABAQUARA", -46.6420, -23.6460, 30000, 200),
-
     # aeroportos
     _poi("airport", "Campo de Marte", "CDM", -46.6355, -23.5090, 20000, 150),
     # museus
@@ -225,6 +254,7 @@ def configured_pois() -> list[dict]:
 def _taxonomy_codes() -> dict[str, str]:
     """{type_id: code} da taxonomia do depot (fonte da verdade dos códigos)."""
     import depot
+
     path = os.path.join(os.path.dirname(depot.__file__), "special_demand_types.json")
     with open(path, encoding="utf-8") as f:
         return {t["id"]: t["code"] for t in json.load(f)["types"] if t.get("code")}
@@ -263,6 +293,9 @@ def add_specials(pois=None) -> list[str]:
     codes = codes_present(path)
     log.info(
         "special demand: +%d pontos, +%d pops (%d POIs, códigos: %s)",
-        after[0] - before[0], after[1] - before[1], len(pois), ", ".join(codes),
+        after[0] - before[0],
+        after[1] - before[1],
+        len(pois),
+        ", ".join(codes),
     )
     return codes

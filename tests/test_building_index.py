@@ -14,7 +14,9 @@ def _index(squares):
     count = len(squares)
     rings = count
     coords = 5 * count
-    header = struct.pack("<IBBHIIIIIIII", 0x49424253, 1, 0, 0, count, 1, 1, rings, coords, 1, count, 0)
+    header = struct.pack(
+        "<IBBHIIIIIIII", 0x49424253, 1, 0, 0, count, 1, 1, rings, coords, 1, count, 0
+    )
     header += struct.pack("<6d", 0.0009, 1.0, 0.0, 0.0, 1.0, 1.0)
     body = bytearray(header)
     for x, y in squares:

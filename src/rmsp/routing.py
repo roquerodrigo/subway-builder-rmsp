@@ -135,7 +135,9 @@ def straight_line_pops() -> None:
     geojson.write_json_gz(demand, settings.build_dir / "demand_data.json.gz")
     log.info(
         "straight-line routed ok=%d skip=%d (@ %.0f km/h)",
-        ok, skip, settings.route_straight_speed_kmh,
+        ok,
+        skip,
+        settings.route_straight_speed_kmh,
     )
 
 
@@ -161,7 +163,12 @@ def straighten_paths() -> None:
     n = len(demand["pops"]) or 1
     log.info(
         "paths straightened: %d -> %d pts (avg %.1f -> %.1f) -> %s (%.2f MB)",
-        before, after, before / n, after / n, out.name, geojson.mb(out),
+        before,
+        after,
+        before / n,
+        after / n,
+        out.name,
+        geojson.mb(out),
     )
 
 

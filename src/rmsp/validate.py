@@ -8,8 +8,8 @@ import struct
 from pathlib import Path
 
 from rmsp import geojson
-from rmsp.walk_graph import WalkGraphBinary
 from rmsp.config import settings
+from rmsp.walk_graph import WalkGraphBinary
 
 log = logging.getLogger(__name__)
 

@@ -89,7 +89,7 @@ def bundle(
 @app.command()
 def install(
     version: str = typer.Option("0.0.0-dev", help="version written into the mod manifest"),
-    game_data_dir: Path = typer.Option(None, help="game data folder (default: RMSP_GAME_DATA_DIR)"),
+    game_data_dir: Path | None = typer.Option(None, help="game data folder (RMSP_GAME_DATA_DIR)"),
 ) -> None:
     """Copy the mod and the data files into the game's data folder."""
     publish.install(version, game_data_dir)

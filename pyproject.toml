@@ -64,3 +64,6 @@ select = ["E", "F", "I", "UP", "B"]
 files = ["src", "tests"]
 python_version = "3.12"
 ignore_missing_imports = true
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option"]

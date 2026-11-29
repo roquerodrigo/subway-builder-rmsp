@@ -63,7 +63,9 @@ def segment_length_m(start: Coordinate, end: Coordinate) -> float:
     )
     haversine = (
         math.sin((latitude_2 - latitude_1) / 2) ** 2
-        + math.cos(latitude_1) * math.cos(latitude_2) * math.sin((longitude_2 - longitude_1) / 2) ** 2
+        + math.cos(latitude_1)
+        * math.cos(latitude_2)
+        * math.sin((longitude_2 - longitude_1) / 2) ** 2
     )
     return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(haversine))
 
@@ -162,9 +164,17 @@ class WalkGraphBinary:
         longitudes = [node[0] for node in graph.nodes] or [0]
         latitudes = [node[1] for node in graph.nodes] or [0]
         header = cls.HEADER.pack(
-            cls.MAGIC, cls.VERSION, 0, 0, node_count, edge_count, geometry_count,
-            min(longitudes) / COORDINATE_SCALE, min(latitudes) / COORDINATE_SCALE,
-            max(longitudes) / COORDINATE_SCALE, max(latitudes) / COORDINATE_SCALE,
+            cls.MAGIC,
+            cls.VERSION,
+            0,
+            0,
+            node_count,
+            edge_count,
+            geometry_count,
+            min(longitudes) / COORDINATE_SCALE,
+            min(latitudes) / COORDINATE_SCALE,
+            max(longitudes) / COORDINATE_SCALE,
+            max(latitudes) / COORDINATE_SCALE,
         )
         first_edge = [0] * (node_count + 1)
         for edge in graph.edges:
@@ -187,16 +197,18 @@ class WalkGraphBinary:
             for vertex in edge.interior:
                 geometry.extend(vertex)
         geometry_offsets.append(len(geometry) // 2)
-        return b"".join((
-            header,
-            array("i", (value for node in graph.nodes for value in node)).tobytes(),
-            array("I", first_edge).tobytes(),
-            edge_target.tobytes(),
-            edge_reference.tobytes(),
-            array("f", (edge.length_m for edge in graph.edges)).tobytes(),
-            geometry_offsets.tobytes(),
-            geometry.tobytes(),
-        ))
+        return b"".join(
+            (
+                header,
+                array("i", (value for node in graph.nodes for value in node)).tobytes(),
+                array("I", first_edge).tobytes(),
+                edge_target.tobytes(),
+                edge_reference.tobytes(),
+                array("f", (edge.length_m for edge in graph.edges)).tobytes(),
+                geometry_offsets.tobytes(),
+                geometry.tobytes(),
+            )
+        )
 
     @classmethod
     def read_header(cls, data: bytes) -> WalkGraphHeader:
@@ -207,8 +219,19 @@ class WalkGraphBinary:
 
     @classmethod
     def expected_size(cls, header: WalkGraphHeader) -> int:
-        nodes, edges, geometry = header.node_count, header.edge_count, header.geometry_coordinate_count
-        return cls.HEADER.size + nodes * 8 + (nodes + 1) * 4 + edges * 20 + (edges + 1) * 4 + geometry * 8
+        nodes, edges, geometry = (
+            header.node_count,
+            header.edge_count,
+            header.geometry_coordinate_count,
+        )
+        return (
+            cls.HEADER.size
+            + nodes * 8
+            + (nodes + 1) * 4
+            + edges * 20
+            + (edges + 1) * 4
+            + geometry * 8
+        )
 
 
 class WalkableWays:
@@ -242,12 +265,33 @@ class WalkableWays:
     def _features(self) -> Iterator[dict]:
         filtered = self.work_dir / "walkable.osm.pbf"
         exported = self.work_dir / "walkable.geojsonseq"
-        highways = ",".join(sorted(settings.walk_graph_highways | settings.walk_graph_foot_only_highways))
-        external.run(["osmium", "tags-filter", self.pbf, f"w/highway={highways}", "-o", filtered, "--overwrite"])
-        external.run([
-            "osmium", "export", filtered, "-f", "geojsonseq", "--geometry-types=linestring",
-            "-o", exported, "--overwrite",
-        ])
+        highways = ",".join(
+            sorted(settings.walk_graph_highways | settings.walk_graph_foot_only_highways)
+        )
+        external.run(
+            [
+                "osmium",
+                "tags-filter",
+                self.pbf,
+                f"w/highway={highways}",
+                "-o",
+                filtered,
+                "--overwrite",
+            ]
+        )
+        external.run(
+            [
+                "osmium",
+                "export",
+                filtered,
+                "-f",
+                "geojsonseq",
+                "--geometry-types=linestring",
+                "-o",
+                exported,
+                "--overwrite",
+            ]
+        )
         with open(exported, encoding="utf-8") as lines:
             for line in lines:
                 line = line.strip("\x1e \n")
@@ -269,6 +313,10 @@ def generate() -> Path:
         file.write(data)
     log.info(
         "walk graph: %d nodes, %d edges, %.1f MB raw -> %s (%.1f MB)",
-        len(graph.nodes), len(graph.edges), len(data) / 1e6, output.name, output.stat().st_size / 1e6,
+        len(graph.nodes),
+        len(graph.edges),
+        len(data) / 1e6,
+        output.name,
+        output.stat().st_size / 1e6,
     )
     return output

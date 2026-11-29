@@ -33,5 +33,7 @@ def fetch() -> None:
     (settings.build_dir / "demand_data.json.gz").write_bytes(gz)
     log.info(
         "demand -> demand_data.json (%.1f MB, %d points, %d pops)",
-        len(raw) / 1e6, len(demand["points"]), len(demand["pops"]),
+        len(raw) / 1e6,
+        len(demand["points"]),
+        len(demand["pops"]),
     )

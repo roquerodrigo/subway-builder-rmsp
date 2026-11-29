@@ -15,11 +15,13 @@ def _tile(features):
 
 
 def test_parks_and_aerodromes_are_copied_into_the_game_layers():
-    tile = _tile([
-        {"geometry": SQUARE, "properties": {"kind": "park", "sort_rank": 189}},
-        {"geometry": SQUARE, "properties": {"kind": "aerodrome", "sort_rank": 189}},
-        {"geometry": SQUARE, "properties": {"kind": "residential"}},
-    ])
+    tile = _tile(
+        [
+            {"geometry": SQUARE, "properties": {"kind": "park", "sort_rank": 189}},
+            {"geometry": SQUARE, "properties": {"kind": "aerodrome", "sort_rank": 189}},
+            {"geometry": SQUARE, "properties": {"kind": "residential"}},
+        ]
+    )
     decoded = mapbox_vector_tile.decode(zlib.decompress(with_game_layers(tile, 14, 6070, 9290, [])))
     assert len(decoded["landuse"]["features"]) == 3
     park = decoded["parks"]["features"][0]["properties"]
@@ -53,4 +55,6 @@ def test_label_survives_the_tile_round_trip():
 
 
 def test_unit_area_shrinks_with_zoom():
-    assert square_metres_per_unit(13, 4645) == pytest.approx(4 * square_metres_per_unit(14, 9290), rel=1e-3)
+    assert square_metres_per_unit(13, 4645) == pytest.approx(
+        4 * square_metres_per_unit(14, 9290), rel=1e-3
+    )

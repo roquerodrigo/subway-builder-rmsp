@@ -67,7 +67,9 @@ def packaged_files(version: str) -> list[PackagedFile]:
     mod_dir = f"mods/{game_mod.MOD_ID}"
     city_dir = f"cities/data/{settings.code}"
     files = [
-        PackagedFile(None, f"{mod_dir}/manifest.json", json.dumps(game_mod.manifest(version), indent=2)),
+        PackagedFile(
+            None, f"{mod_dir}/manifest.json", json.dumps(game_mod.manifest(version), indent=2)
+        ),
         PackagedFile(None, f"{mod_dir}/index.js", game_mod.script(population)),
     ]
     for name in DATA_FILES:

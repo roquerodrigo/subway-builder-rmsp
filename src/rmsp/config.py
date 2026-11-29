@@ -125,11 +125,28 @@ class Settings:
     # curve, so the airport POIs are injected even when the other special demand is off.
     airport_demand: bool = env_bool("RMSP_AIRPORT_DEMAND", True)
 
-    walk_graph_highways: frozenset[str] = frozenset({
-        "footway", "path", "pedestrian", "steps", "living_street", "residential", "service",
-        "unclassified", "tertiary", "tertiary_link", "secondary", "secondary_link", "primary",
-        "primary_link", "trunk", "trunk_link", "track", "corridor",
-    })
+    walk_graph_highways: frozenset[str] = frozenset(
+        {
+            "footway",
+            "path",
+            "pedestrian",
+            "steps",
+            "living_street",
+            "residential",
+            "service",
+            "unclassified",
+            "tertiary",
+            "tertiary_link",
+            "secondary",
+            "secondary_link",
+            "primary",
+            "primary_link",
+            "trunk",
+            "trunk_link",
+            "track",
+            "corridor",
+        }
+    )
     walk_graph_foot_only_highways: frozenset[str] = frozenset({"cycleway", "bridleway"})
     walk_graph_skipped_footways: frozenset[str] = frozenset({"sidewalk", "crossing"})
     walk_graph_minimum_component_nodes: int = env_int("RMSP_WALK_GRAPH_MIN_COMPONENT_NODES", 100)

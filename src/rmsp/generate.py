@@ -22,32 +22,10 @@ import logging
 import shutil
 from pathlib import Path
 
-from rmsp import building_index, tile_layers
+from rmsp import building_index
 from rmsp.config import settings
 
 log = logging.getLogger(__name__)
-
-
-def _game_map_generator_class():
-    from depot.maps import MapGen
-
-    class GameMapGenerator(MapGen):
-        """depot's MapGen adjusted to the layers game 1.8 reads.
-
-        The building tiles keep the per-building ``id``, and the ``parks``/``airports``
-        layers are added to depot's base tiles right before the buildings are merged in."""
-
-        def _run_command(self, cmd, cwd=None):
-            if isinstance(cmd, list) and cmd[:1] == ["tippecanoe"] and "--layer=buildings" in cmd:
-                cmd = [*cmd, "--include=id"]
-            if isinstance(cmd, list) and cmd[:1] == ["tile-join"]:
-                base_tiles = [arg for arg in cmd if str(arg).endswith("-fixed.mbtiles")]
-                if base_tiles:
-                    labels = tile_layers.airport_labels(settings.pbf_clip, settings.sources_dir)
-                    tile_layers.add_game_layers(Path(base_tiles[0]), labels)
-            return super()._run_command(cmd, cwd=cwd)
-
-    return GameMapGenerator
 
 
 def _mapgen(verbose: bool):
@@ -55,7 +33,9 @@ def _mapgen(verbose: bool):
     settings.ensure_dirs()
     if not settings.pbf.exists():
         raise RuntimeError(f"missing {settings.pbf} — run `rmsp sources` first")
-    return _game_map_generator_class()(
+    from rmsp.map_generator import GameMapGenerator
+
+    return GameMapGenerator(
         city=settings.code,
         bbox=list(settings.bbox),
         osmpbf=str(settings.pbf),

@@ -162,6 +162,13 @@ class Settings:
     coastline_minimum_area_m2: float = env_float("RMSP_COASTLINE_MIN_AREA_M2", 200_000.0)
     coastline_simplify_degrees: float = env_float("RMSP_COASTLINE_SIMPLIFY_DEG", 0.0003)
 
+    # Square city preview on the new-game screen: side in pixels, ground margin around
+    # the bbox, WebP quality, and the OSM relation outlined as the playable region.
+    preview_size_px: int = env_int("RMSP_PREVIEW_SIZE_PX", 1024)
+    preview_margin: float = env_float("RMSP_PREVIEW_MARGIN", 1.15)
+    preview_quality: int = env_int("RMSP_PREVIEW_QUALITY", 80)
+    preview_region_name: str = env_str("RMSP_PREVIEW_REGION", "Região Metropolitana de São Paulo")
+
     # OSM keys copied into building_tags; a building is kept when it has any of the
     # describing keys.
     building_tag_keys: frozenset[str] = frozenset(

@@ -26,3 +26,9 @@ def test_script_registers_the_city_and_its_tab():
     assert json.loads(city_literal) == game_mod.city(42)
     assert 'api.cities.registerTab({"id": "BR"' in script
     assert '"cityCodes": ["RMSP"]' in script
+
+
+def test_city_points_the_preview_at_an_embedded_webp():
+    city = game_mod.city(42, b"RIFF\x00\x00\x00\x00WEBP")
+    assert city["mapImageUrl"] == "data:image/webp;base64,UklGRgAAAABXRUJQ"
+    assert "mapImageUrl" not in game_mod.city(42)

@@ -2,11 +2,13 @@
 
 Game 1.8 serves a city's data files and tiles itself from ``cities/data/<CODE>/``; the
 only thing it cannot learn from disk is that the city exists. The mod registers it (name,
-view, population, country and difficulty) and adds it to the country's tab — nothing else.
+view, population, country, difficulty and the new-game preview) and adds it to the
+country's tab — nothing else.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 
 from rmsp.config import settings
@@ -15,8 +17,12 @@ MOD_ID = "rmsp"
 MINIMUM_GAME_VERSION = "1.8.0"
 
 
-def city(population: int) -> dict:
-    return {
+def preview_data_url(preview: bytes) -> str:
+    return "data:image/webp;base64," + base64.b64encode(preview).decode("ascii")
+
+
+def city(population: int, preview: bytes | None = None) -> dict:
+    registered = {
         "code": settings.code,
         "name": settings.name,
         "description": settings.description,
@@ -31,6 +37,9 @@ def city(population: int) -> dict:
             "bearing": 0,
         },
     }
+    if preview:
+        registered["mapImageUrl"] = preview_data_url(preview)
+    return registered
 
 
 def manifest(version: str) -> dict:
@@ -45,8 +54,8 @@ def manifest(version: str) -> dict:
     }
 
 
-def script(population: int) -> str:
-    city_json = json.dumps(city(population), ensure_ascii=False, indent=2)
+def script(population: int, preview: bytes | None = None) -> str:
+    city_json = json.dumps(city(population, preview), ensure_ascii=False, indent=2)
     tab_json = json.dumps(
         {
             "id": settings.country,

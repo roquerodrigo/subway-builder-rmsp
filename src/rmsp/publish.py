@@ -73,6 +73,14 @@ def _tile_files() -> list[PackagedFile]:
     return files
 
 
+def _preview() -> bytes | None:
+    path = settings.build_dir / "preview.webp"
+    if not path.exists():
+        log.warning("optional preview.webp not built — the city shows no preview")
+        return None
+    return path.read_bytes()
+
+
 def packaged_files(version: str) -> list[PackagedFile]:
     population = settings.population or simulated_population()
     mod_dir = f"mods/{game_mod.MOD_ID}"
@@ -81,7 +89,7 @@ def packaged_files(version: str) -> list[PackagedFile]:
         PackagedFile(
             None, f"{mod_dir}/manifest.json", json.dumps(game_mod.manifest(version), indent=2)
         ),
-        PackagedFile(None, f"{mod_dir}/index.js", game_mod.script(population)),
+        PackagedFile(None, f"{mod_dir}/index.js", game_mod.script(population, _preview())),
     ]
     for name in DATA_FILES:
         source = settings.build_dir / name

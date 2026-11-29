@@ -22,7 +22,7 @@ import logging
 import shutil
 from pathlib import Path
 
-from rmsp import building_index, building_tags, coastline, terrain
+from rmsp import building_index, building_tags, coastline, preview, terrain
 from rmsp.config import settings
 
 log = logging.getLogger(__name__)
@@ -178,4 +178,5 @@ def generate_base(verbose: bool = False) -> None:
     building_tags.generate()
     coastline.generate()
     terrain.generate()
+    preview.generate()
     log.info("generated base files -> %s + %s", settings.build_dir, settings.tiles_dir)

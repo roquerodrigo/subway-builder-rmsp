@@ -72,6 +72,13 @@ def validate() -> bool:
             terrain_ok = file.read(7) == b"PMTiles"
     check(terrain_ok, "terrain: terrain_dem.pmtiles present")
 
+    preview_path = settings.build_dir / "preview.webp"
+    preview_header = preview_path.read_bytes()[:12] if preview_path.exists() else b""
+    check(
+        preview_header[:4] == b"RIFF" and preview_header[8:12] == b"WEBP",
+        "preview: preview.webp present",
+    )
+
     o = _load("ocean_depth_index.json.gz")
     check(set(o) >= {"cs", "bbox", "grid", "cells", "depths", "stats"}, "water: keys")
 

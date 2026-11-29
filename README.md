@@ -29,6 +29,7 @@ subway-builder-rmsp/
 │   ├── building_tags.py  #   tags OSM dos prédios (nome, tipo, endereço…) pelo id do índice
 │   ├── coastline.py      #   água do mapa esquemático (coastline.geojson)
 │   ├── terrain.py        #   relevo 3D (terrain_dem.pmtiles)
+│   ├── preview.py        #   preview da cidade na tela de novo jogo (preview.webp)
 │   ├── walk_graph.py     #   malha de pedestres (walk_graph.bin.gz) a partir do OSM
 │   ├── demand.py         #   baixa o demand_data da release do subway-builder-rmsp-demand-data
 │   ├── specials.py       #   pontos de demanda especial (aeroportos por padrão) via depot
@@ -89,7 +90,7 @@ Ou passo a passo:
 
 ```bash
 uv run rmsp sources     # baixa o PBF (Geofabrik) e recorta no bbox
-uv run rmsp generate    # depot + relevo, água do esquemático e tags dos prédios -> data/build + data/tiles
+uv run rmsp generate    # depot + relevo, água do esquemático, tags dos prédios e preview -> data/build + data/tiles
 uv run rmsp walkgraph   # malha de pedestres -> data/build/walk_graph.bin.gz
 uv run rmsp demand      # baixa o demand_data.json da release do subway-builder-rmsp-demand-data
 uv run rmsp specials    # injeta os aeroportos (ou todos os POIs com RMSP_SPECIAL_DEMAND=1)
@@ -125,6 +126,9 @@ Tudo fica em `cities/data/RMSP/`, com os nomes que o jogo procura:
 | `ocean_depth_index.json.gz` | profundidade das represas para construir sob a água |
 | `terrain_dem.pmtiles` | relevo (Terrarium, zoom 6–13): com o terreno 3D ligado nas configurações, o mapa ganha a Serra do Mar, a Cantareira e o sombreamento do relevo |
 | `tiles.pmtiles` | mapa base com as camadas do jogo: prédios (com `id`), `parks`, `airports` (com rótulos), `commercial`, água, rótulos de cidade/bairro |
+
+O `preview.webp` vai embutido no mod: é o mapa escuro da região com o contorno da RMSP que
+aparece ao escolher São Paulo na tela de novo jogo.
 
 ### Demanda
 
@@ -162,7 +166,8 @@ A lista completa, com os defaults, está em [`.env.example`](.env.example).
 
 - **Mod mínimo**: o jogo 1.8 serve sozinho os arquivos e os tiles de
   `cities/data/<CÓDIGO>/` para qualquer cidade registrada; o mod só chama `registerCity`
-  (nome, visão inicial, população, país e dificuldade) e cria a aba do país.
+  (nome, visão inicial, população, país, dificuldade e o preview da tela de novo jogo) e
+  cria a aba do país.
 - **Prédios**: o campo de fundação do índice é a **profundidade de fundação** (subsolos) que o
   jogo lê ao tunelar sob prédios — não os andares acima. Os ids são numerados no pré-filtro e
   compartilhados entre o índice e os tiles.

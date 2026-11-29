@@ -63,7 +63,9 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
   named point per aerodrome for labels), `commercial` (`type=college` for
   colleges), `buildings` (`height`, `id`). The game serves a registered city's
   tiles itself (`map://<CODE>/tiles/...` from `tiles.pmtiles`), so the mod only
-  calls `registerCity` + `cities.registerTab` — keep it that small.
+  calls `registerCity` (with `preview.webp` embedded as a `mapImageUrl` data URL;
+  a modded city shows no new-game preview otherwise) + `cities.registerTab` — keep it
+  that small.
 - **depot is adjusted, not forked.** `map_generator.GameMapGenerator` subclasses
   `MapGen` and intercepts `_run_command`: it adds `--include=id` to the building
   tippecanoe call and adds the `parks`/`airports` layers to the `-fixed.mbtiles`

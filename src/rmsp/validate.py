@@ -36,18 +36,6 @@ def validate() -> bool:
     check(r["type"] == "FeatureCollection" and bool(r["features"]), "roads: non-empty FC")
     check(r["features"][0]["geometry"]["type"] == "LineString", "roads: LineString")
 
-    b = _load("buildings_index.json.gz")
-    check(set(b) >= {"cs", "bbox", "grid", "cells", "buildings", "stats"}, "buildings: keys")
-    check(len(b["bbox"]) == 4 and len(b["grid"]) == 2, "buildings: bbox/grid shape")
-    bb = b["buildings"][0]
-    check(set(bb) >= {"b", "f", "p"}, "buildings: has {b,f,p}")  # depot adds "center"
-    check(b["stats"]["count"] == len(b["buildings"]), "buildings: stats.count")
-    c0 = b["cells"][0]
-    check(
-        len(c0) >= 2 and all(0 <= i < len(b["buildings"]) for i in c0[2:]),
-        "buildings: cell indices in range",
-    )
-    # The .bin form (required for game >1.3.0) must ship alongside the .json.
     binp: Path = settings.build_dir / "buildings_index.bin.gz"
     check(binp.exists(), "buildings.bin: present")
     if binp.exists():

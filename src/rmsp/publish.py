@@ -26,12 +26,8 @@ from rmsp.config import PROJECT_ROOT, settings
 
 log = logging.getLogger(__name__)
 
-# Game data files, in the gzipped form the registry accepts. Ship BOTH buildings index
-# forms (.json for game <=1.3.0, .bin for >1.3.0) so the map is compatible with all game
-# versions. ocean_depth_index is optional but RMSP has reservoirs, so ship it when present.
 _DATA_FILES = (
     "demand_data.json.gz",
-    "buildings_index.json.gz",
     "buildings_index.bin.gz",
     "roads.geojson.gz",
     "runways_taxiways.geojson.gz",
@@ -146,7 +142,7 @@ def bundle(
         "versions": [
             {
                 "version": version,
-                "game_version": ">=1.0.0",
+                "game_version": ">=1.8.0",
                 "date": date.today().isoformat(),
                 "changelog": changelog,
                 "download": download,

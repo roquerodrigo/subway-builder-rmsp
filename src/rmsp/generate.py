@@ -1,7 +1,7 @@
 """Generate the non-demand game files via `depot` (the official SBM map-making library).
 
-`depot.maps.MapGen` produces roads, the buildings index (both ``buildings_index.json``
-and the newer ``buildings_index.bin``), airports, the ocean-depth index and the PMTiles
+`depot.maps.MapGen` produces roads, the buildings index (``buildings_index.bin``, the only
+form game 1.8 reads), airports, the ocean-depth index and the PMTiles
 basemap from an OSM PBF + Overture buildings. This module builds a MapGen from
 :data:`~rmsp.config.settings`, runs the base+tiles steps, then **collects** the outputs
 (gzipping the plain ones) into ``data/build/`` and ``data/tiles/`` so the demand pipeline,
@@ -119,7 +119,7 @@ def _collect() -> None:
     """Move depot's ``data/<CODE>/`` outputs into build_dir/tiles_dir (gzipping plain ones)."""
     city_dir = settings.data_dir / settings.code
     build_dir = settings.build_dir
-    for name in ("buildings_index.json", "roads.geojson", "runways_taxiways.geojson"):
+    for name in ("roads.geojson", "runways_taxiways.geojson"):
         _collect_gzipped(city_dir, build_dir, name)
     # depot only ever writes these gzipped.
     for name in ("buildings_index.bin.gz", "ocean_depth_index.json.gz"):
@@ -137,7 +137,7 @@ def generate_base(verbose: bool = False) -> None:
 
     Equivalent to ``MapGen.run_all()`` (extract -> buildings -> roads/aeroways -> pmtiles
     -> labels) followed by the collect step. Produces in ``data/build/``:
-    ``buildings_index.json.gz`` + ``buildings_index.bin.gz``, ``roads.geojson.gz``,
+    ``buildings_index.bin.gz``, ``roads.geojson.gz``,
     ``runways_taxiways.geojson.gz``, ``ocean_depth_index.json.gz``; and
     ``data/tiles/<CODE>.pmtiles``.
     """

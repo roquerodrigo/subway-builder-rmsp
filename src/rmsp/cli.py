@@ -36,7 +36,7 @@ def cmd_sources() -> None:
 
 @app.command(name="generate")
 def cmd_generate() -> None:
-    """Generate the non-demand files via depot (roads, buildings json+bin, airports,
+    """Generate the non-demand files via depot (roads, buildings index, airports,
     ocean_depth, PMTiles) into data/build + data/tiles."""
     generate.generate_base(verbose=_state["verbose"])
 

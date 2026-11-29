@@ -67,7 +67,7 @@ def cmd_specials() -> None:
 @app.command()
 def routes() -> None:
     """Build the OSRM graph, route each commute on the road network, drop the short trips
-    (RMSP_MIN_DRIVING_DISTANCE_M) and lay down the final straight-line trip geometry."""
+    (RMSP_MIN_DRIVING_DISTANCE_M) and strip any leftover drivingPath."""
     routing.routes()
 
 

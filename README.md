@@ -49,8 +49,8 @@ subway-builder-rmsp/
    - Windows: `%APPDATA%\metro-maker4`
    - Linux: `~/.config/metro-maker4`
 3. Abra o jogo e **ative o mod São Paulo (RMSP)** no gerenciador de mods (o jogo instala mods
-   novos desativados); depois de reiniciar, escolha **Selecionar cidade → aba 🇧🇷 Brazil →
-   São Paulo**.
+   novos desativados); depois de reiniciar, escolha **Selecionar cidade → 🇧🇷 → São
+   Paulo**.
 
 Se você instalou uma versão anterior pelo Railyard, desinstale-a por lá antes: as duas
 registrariam a mesma cidade. Saves antigos continuam abrindo.
@@ -166,8 +166,8 @@ A lista completa, com os defaults, está em [`.env.example`](.env.example).
 
 - **Mod mínimo**: o jogo 1.8 serve sozinho os arquivos e os tiles de
   `cities/data/<CÓDIGO>/` para qualquer cidade registrada; o mod só chama `registerCity`
-  (nome, visão inicial, população, país, dificuldade e o preview da tela de novo jogo) e
-  cria a aba do país. O jogo só traz a bandeira de alguns países e mostra os outros pela
+  (nome, visão inicial, população, país, dificuldade e o preview da tela de novo jogo); o
+  filtro do país o jogo cria sozinho. O jogo só traz a bandeira de alguns países e mostra os outros pela
   sigla, então o mod troca a sigla "BR" pela bandeira do Brasil.
 - **Prédios**: o campo de fundação do índice é a **profundidade de fundação** (subsolos) que o
   jogo lê ao tunelar sob prédios — não os andares acima. Os ids são numerados no pré-filtro e

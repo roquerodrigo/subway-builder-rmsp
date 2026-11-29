@@ -65,8 +65,6 @@ class Settings:
         "Pesquisa Origem-Destino do Metrô-SP.",
     )
     country: str = env_str("RMSP_COUNTRY", "BR")
-    country_label: str = env_str("RMSP_COUNTRY_LABEL", "Brazil")
-    country_emoji: str = env_str("RMSP_COUNTRY_EMOJI", "🇧🇷")
     # One of the game's CITY_DIFFICULTIES: very-easy, easy, medium, hard, very-hard.
     difficulty: str = env_str("RMSP_DIFFICULTY", "hard")
     # 0 = the simulated Σ pop.size after short commutes are dropped, which drives the

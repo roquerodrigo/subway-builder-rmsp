@@ -2,9 +2,10 @@
 
 Game 1.8 serves a city's data files and tiles itself from ``cities/data/<CODE>/``; the
 only thing it cannot learn from disk is that the city exists. The mod registers it (name,
-view, population, country, difficulty and the new-game preview) and adds it to the
-country's tab. The game only ships flags for a few countries and draws the others as their
-two-letter code, so the mod also swaps that placeholder for the country's flag.
+view, population, country, difficulty and the new-game preview); the game files it under
+the country's filter by itself. The game only ships flags for a few countries and draws
+the others as their two-letter code, so the mod also swaps that placeholder for the
+country's flag.
 """
 
 from __future__ import annotations
@@ -100,20 +101,10 @@ def flag_patch(country: str) -> str:
 
 def script(population: int, preview: bytes | None = None) -> str:
     city_json = json.dumps(city(population, preview), ensure_ascii=False, indent=2)
-    tab_json = json.dumps(
-        {
-            "id": settings.country,
-            "label": settings.country_label,
-            "emoji": settings.country_emoji,
-            "cityCodes": [settings.code],
-        },
-        ensure_ascii=False,
-    )
     return (
         "(() => {\n"
         "  const api = window.SubwayBuilderAPI;\n"
         f"  api.registerCity({city_json.replace(chr(10), chr(10) + '  ')});\n"
-        f"  api.cities.registerTab({tab_json});\n"
         f"{flag_patch(settings.country)}"
         "})();\n"
     )

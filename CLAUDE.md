@@ -64,7 +64,8 @@ workflows from `roquerodrigo/workflows` on Python 3.12.
   colleges), `buildings` (`height`, `id`). The game serves a registered city's
   tiles itself (`map://<CODE>/tiles/...` from `tiles.pmtiles`), so the mod only
   calls `registerCity` (with `preview.webp` embedded as a `mapImageUrl` data URL;
-  a modded city shows no new-game preview otherwise) + `cities.registerTab`, plus a
+  a modded city shows no new-game preview otherwise; the game adds the country filter
+  chip by itself, so no `cities.registerTab`), plus a
   DOM patch that swaps `CountryFlag`'s two-letter placeholder for the country's SVG
   (the game's flag table is not exposed to mods and has no BR) — keep it that small.
 - **depot is adjusted, not forked.** `map_generator.GameMapGenerator` subclasses

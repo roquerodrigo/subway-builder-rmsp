@@ -20,12 +20,11 @@ def test_manifest_requires_game_1_8():
     assert manifest["dependencies"] == {"subway-builder": ">=1.8.0"}
 
 
-def test_script_registers_the_city_and_its_tab():
+def test_script_registers_the_city_without_a_tab_of_its_own():
     script = game_mod.script(42)
     city_literal = script.split("api.registerCity(", 1)[1].split(");\n", 1)[0]
     assert json.loads(city_literal) == game_mod.city(42)
-    assert 'api.cities.registerTab({"id": "BR"' in script
-    assert '"cityCodes": ["RMSP"]' in script
+    assert "registerTab" not in script
 
 
 def test_city_points_the_preview_at_an_embedded_webp():

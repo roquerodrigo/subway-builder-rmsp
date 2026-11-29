@@ -47,7 +47,8 @@ def indexed_bounds(geometry: dict) -> tuple[float, float, float, float] | None:
         polygon = max(polygon.geoms, key=lambda part: part.area)
     if not isinstance(polygon, Polygon):
         return None
-    return tuple(_rounded(value) for value in polygon.bounds)
+    min_x, min_y, max_x, max_y = polygon.bounds
+    return _rounded(min_x), _rounded(min_y), _rounded(max_x), _rounded(max_y)
 
 
 class BuildingIndexBinary:

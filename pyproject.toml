@@ -47,7 +47,11 @@ allow-direct-references = true  # permit the depot git+https dependency
 packages = ["src/rmsp"]
 
 [dependency-groups]
-dev = ["ruff", "pytest"]
+dev = [
+    "ruff",
+    "pytest",
+    "mypy>=2.4.1",
+]
 
 [tool.ruff]
 line-length = 100
@@ -55,3 +59,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.12"
+ignore_missing_imports = true

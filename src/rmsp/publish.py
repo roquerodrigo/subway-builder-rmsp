@@ -90,8 +90,8 @@ def bundle(version: str) -> Path:
     zip_path = settings.dist_dir / f"{settings.code}-{version}.zip"
     with zipfile.ZipFile(zip_path, "w") as archive:
         for file in packaged_files(version):
-            if file.content is not None:
-                archive.writestr(file.destination, file.content, zipfile.ZIP_DEFLATED)
+            if file.source is None:
+                archive.writestr(file.destination, file.content or "", zipfile.ZIP_DEFLATED)
             else:
                 archive.write(file.source, file.destination, zipfile.ZIP_STORED)
     log.info(
@@ -117,8 +117,8 @@ def install(version: str, game_data_dir: Path | None = None) -> Path:
     for file in packaged_files(version):
         destination = root / file.destination
         destination.parent.mkdir(parents=True, exist_ok=True)
-        if file.content is not None:
-            destination.write_text(file.content, encoding="utf-8")
+        if file.source is None:
+            destination.write_text(file.content or "", encoding="utf-8")
         else:
             shutil.copyfile(file.source, destination)
     log.info("installed %s %s -> %s", settings.code, version, root)

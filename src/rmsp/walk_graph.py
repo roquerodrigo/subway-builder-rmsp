@@ -107,7 +107,8 @@ class WalkGraphBuilder:
 
         for line in self._lines:
             vertices = [(line[i], line[i + 1]) for i in range(0, len(line), 2)]
-            start, interior, length = 0, [], 0.0
+            start, length = 0, 0.0
+            interior: list[Coordinate] = []
             for position in range(1, len(vertices)):
                 vertex = vertices[position]
                 length += segment_length_m(vertices[position - 1], vertex)

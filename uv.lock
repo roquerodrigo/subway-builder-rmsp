@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_machine == 'ARM64' and sys_platform == 'win32'",
@@ -306,8 +306,8 @@ wheels = [
 
 [[package]]
 name = "depot"
-version = "1.2.4"
-source = { git = "https://github.com/Subway-Builder-Modded/depot.git?rev=1.2.4#d7f76748cec8b351f9565ebbb12c49c5ae24abf4" }
+version = "1.2.7"
+source = { git = "https://github.com/Subway-Builder-Modded/depot.git?rev=1.2.7#ef4ab40dce4b3787e4c994f6c426ddd637d30f05" }
 dependencies = [
     { name = "requests" },
 ]
@@ -1875,7 +1875,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "certifi" },
-    { name = "depot", git = "https://github.com/Subway-Builder-Modded/depot.git?rev=1.2.4" },
+    { name = "depot", git = "https://github.com/Subway-Builder-Modded/depot.git?rev=1.2.7" },
     { name = "duckdb" },
     { name = "geopandas" },
     { name = "httpx", extras = ["http2"] },

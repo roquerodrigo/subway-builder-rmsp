@@ -115,32 +115,37 @@ def cmd_all() -> None:
         raise typer.Exit(1)
 
 
+def _stop_game(executable: Path) -> None:
+    subprocess.run(["pkill", "-9", "-f", str(executable)], check=False)
+    for _ in range(25):
+        if subprocess.run(["pgrep", "-f", str(executable)], capture_output=True).returncode:
+            return
+        time.sleep(0.2)
+
+
 @app.command()
 def debug(
     app_path: str = typer.Option(
         "/Applications/Subway Builder.app", "--app", help="Subway Builder .app bundle"
     ),
 ) -> None:
-    """Relaunch the game with DEBUG_PROD=true so the prod build opens its DevTools/console,
-    capturing the console to a timestamped log in logs/. The env var only applies on a fresh
-    launch and macOS `open` drops it, so the running game is quit and its binary started
-    directly. Import the map via Railyard first — the game serves the tiles, no local server."""
-    logs = settings.logs_dir
-    logs.mkdir(parents=True, exist_ok=True)
-    name = Path(app_path).stem  # "Subway Builder"
-    exe = Path(app_path) / "Contents" / "MacOS" / name
-    if not exe.exists():
-        typer.echo(f"game binary not found: {exe} (pass --app)")
+    """Relaunch the game for debugging: DevTools (DEBUG_PROD), a Chrome DevTools Protocol
+    port (RMSP_DEBUG_PORT) and the game's agent-control server (--control), with the
+    console captured to logs/. Running instances are killed, not quit: a graceful quit
+    opens a save dialog nobody answers and leaves a second instance behind."""
+    executable = Path(app_path) / "Contents" / "MacOS" / Path(app_path).stem
+    if not executable.exists():
+        typer.echo(f"game binary not found: {executable} (pass --app)")
         raise typer.Exit(1)
-    subprocess.run(["osascript", "-e", f'quit app "{name}"'], check=False)
-    time.sleep(1)
-    log_path = logs / f"debug-{datetime.now():%Y%m%d-%H%M%S}.log"
-    fh = open(log_path, "w")  # noqa: SIM115 — inherited by the game; closing would kill its log
+    _stop_game(executable)
+    settings.logs_dir.mkdir(parents=True, exist_ok=True)
+    log_path = settings.logs_dir / f"debug-{datetime.now():%Y%m%d-%H%M%S}.log"
+    log_file = open(log_path, "w")  # noqa: SIM115 — inherited by the game, which keeps writing
     subprocess.Popen(
-        [str(exe)],
-        env={**os.environ, "DEBUG_PROD": "true"},
-        stdout=fh,
+        [str(executable), f"--remote-debugging-port={settings.debug_port}", "--control"],
+        env={**os.environ, "DEBUG_PROD": "true", "SB_CONTROL": "1"},
+        stdout=log_file,
         stderr=subprocess.STDOUT,
         start_new_session=True,
     )
-    typer.echo(f"debug: {name} (DEBUG_PROD) -> log {log_path}")
+    typer.echo(f"debug: CDP on :{settings.debug_port}, agent control on -> log {log_path}")

@@ -137,6 +137,7 @@ class Settings:
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)
+    debug_port: int = env_int("RMSP_DEBUG_PORT", 9222)
     route_workers: int = env_int("RMSP_ROUTE_WORKERS", 16)
     # Douglas-Peucker tolerance on the routed path (degrees). ~80 m keeps the road shape
     # readable; paired with OSRM overview=full so fidelity is controlled here. Only used when

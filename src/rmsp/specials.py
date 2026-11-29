@@ -209,6 +209,19 @@ POIS = [
 ]
 
 
+AIRPORT_POIS = [poi for poi in POIS if poi["type"] == "airport"]
+
+
+def configured_pois() -> list[dict]:
+    """Os POIs que o pipeline injeta: todos com ``special_demand``, só os aeroportos com
+    ``airport_demand`` (padrão — a demanda publicada não tem aeroporto) ou nenhum."""
+    if settings.special_demand:
+        return POIS
+    if settings.airport_demand:
+        return AIRPORT_POIS
+    return []
+
+
 def _taxonomy_codes() -> dict[str, str]:
     """{type_id: code} da taxonomia do depot (fonte da verdade dos códigos)."""
     import depot

@@ -65,3 +65,18 @@ def test_prune_zero_threshold_keeps_everything():
     pruned = demand_filter.prune_short_commutes(_demand(), 0)
     assert len(pruned["pops"]) == 2
     assert len(pruned["points"]) == 3
+
+
+
+def test_special_demand_selection(monkeypatch):
+    import dataclasses
+
+    from rmsp import specials
+
+    def configure(**knobs):
+        monkeypatch.setattr(specials, "settings", dataclasses.replace(specials.settings, **knobs))
+        return {poi["code"] for poi in specials.configured_pois()}
+
+    assert configure(special_demand=False, airport_demand=True) == {"GRU", "CGH", "CDM"}
+    assert configure(special_demand=False, airport_demand=False) == set()
+    assert len(configure(special_demand=True)) == len(specials.POIS)

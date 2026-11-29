@@ -116,6 +116,9 @@ class Settings:
     # Off by default: the demand-data release already carries named OSM destinations, so the
     # curated POIs are opt-in (RMSP_SPECIAL_DEMAND=1).
     special_demand: bool = env_bool("RMSP_SPECIAL_DEMAND", False)
+    # The published demand has no airport points; game 1.8 times AIR_ trips on their own
+    # curve, so the airport POIs are injected even when the other special demand is off.
+    airport_demand: bool = env_bool("RMSP_AIRPORT_DEMAND", True)
 
     walk_graph_highways: frozenset[str] = frozenset({
         "footway", "path", "pedestrian", "steps", "living_street", "residential", "service",

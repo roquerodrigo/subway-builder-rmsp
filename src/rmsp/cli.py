@@ -55,10 +55,13 @@ def cmd_demand() -> None:
 
 @app.command(name="specials")
 def cmd_specials() -> None:
-    """Inject special demand POIs (airport, park, stadium, …) into data/build/demand_data.json.
+    """Inject the special demand POIs into data/build/demand_data.json: the airports by
+    default (RMSP_AIRPORT_DEMAND), every POI with RMSP_SPECIAL_DEMAND=1.
 
     Run after the base demand is in data/build and before `routes` so the new pops get routed."""
-    specials.add_specials()
+    pois = specials.configured_pois()
+    if pois:
+        specials.add_specials(pois)
 
 
 @app.command()
@@ -100,8 +103,9 @@ def cmd_all() -> None:
     generate.generate_base(verbose=_state["verbose"])
     walk_graph.generate()
     demand.fetch()
-    if settings.special_demand:
-        specials.add_specials()
+    pois = specials.configured_pois()
+    if pois:
+        specials.add_specials(pois)
     routing.routes()
     if not validate.validate():
         raise typer.Exit(1)

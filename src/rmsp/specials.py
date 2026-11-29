@@ -284,10 +284,12 @@ def add_specials(pois=None) -> list[str]:
     if not path.exists():
         raise RuntimeError(f"missing {path} — gere a demanda base primeiro")
 
-    dd = DemandData(str(path), settings.code, outputdir=str(settings.build_dir), verb=False)
+    dd = DemandData(
+        str(path), settings.code, outputdir=str(settings.build_dir), IGNORE_SCHEMA=True, verb=False
+    )
     before = len(dd["points"]), len(dd["pops"])
     dd.add_points(pois)
-    dd.save()  # reescreve demand_data.json (+ schemas em build/.railyard_map/)
+    dd.save()
     after = len(dd["points"]), len(dd["pops"])
 
     codes = codes_present(path)

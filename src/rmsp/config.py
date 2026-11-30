@@ -64,14 +64,18 @@ class Settings:
         "Região Metropolitana de São Paulo com demanda real da "
         "Pesquisa Origem-Destino do Metrô-SP.",
     )
-    # População declarada no config.json do bundle. 0 = a que o mapa de fato simula (Σ size
-    # dos pops depois da escala de jogo e do descarte de trajetos curtos), que é o número que
-    # dita o custo da simulação. Um valor > 0 sobrescreve (ex.: 22_800_000, Censo 2022 no bbox).
+    country: str = env_str("RMSP_COUNTRY", "BR")
+    # One of the game's CITY_DIFFICULTIES: very-easy, easy, medium, hard, very-hard.
+    difficulty: str = env_str("RMSP_DIFFICULTY", "hard")
+    # 0 = the simulated Σ pop.size after short commutes are dropped, which drives the
+    # simulation cost.
     population: int = env_int("RMSP_POPULATION", 0)
-    center_lat: float = env_float("RMSP_CENTER_LAT", -23.5505)  # Praça da Sé
-    center_lng: float = env_float("RMSP_CENTER_LNG", -46.6333)
-    zoom: float = env_float("RMSP_ZOOM", 9)  # abre enquadrando a RMSP inteira
-    min_zoom: float = env_float("RMSP_MIN_ZOOM", 8)  # permite afastar até ver toda a região
+    center_lat: float = env_float("RMSP_CENTER_LAT", -23.625)
+    center_lng: float = env_float("RMSP_CENTER_LNG", -46.45)
+    zoom: float = env_float("RMSP_ZOOM", 9.78)
+    # The bbox fills a full HD (1920x1080) window at this zoom, so zooming out never shows
+    # the empty area around the map.
+    min_zoom: float = env_float("RMSP_MIN_ZOOM", 9.78)
     # Cobre todo o extent da Pesquisa OD 2023 (527 zonas) + ~1 km de margem: Embu (O) a Mogi
     # (L), Franco da Rocha (N) à borda da Billings (S). (min_lng, min_lat, max_lng, max_lat)
     bbox: tuple[float, float, float, float] = (-47.22, -24.08, -45.68, -23.17)
@@ -105,36 +109,115 @@ class Settings:
         default_factory=lambda: ["neighbourhood", "quarter", "hamlet", "locality"]
     )
 
-    # Demand is generated in subway-builder-rmsp-demand-data and published as a release asset;
-    # here we just download it (RMSP_DEMAND_URL pins a version).
     demand_release_url: str = env_str(
         "RMSP_DEMAND_URL",
         "https://github.com/roquerodrigo/subway-builder-rmsp-demand-data/releases/download/"
-        "v3.0.0/demand_data.json.gz",
+        "v4.0.0-rc.1/demand_data_rmsp_100pct_2026-08-08_1609.zip",
     )
     # Inject depot code-prefixed POIs (rmsp.specials.POIS) into demand_data.json before routing.
     # Off by default: the demand-data release already carries named OSM destinations, so the
     # curated POIs are opt-in (RMSP_SPECIAL_DEMAND=1).
     special_demand: bool = env_bool("RMSP_SPECIAL_DEMAND", False)
+    # The published demand has no airport points; game 1.8 times AIR_ trips on their own
+    # curve, so the airport POIs are injected even when the other special demand is off.
+    airport_demand: bool = env_bool("RMSP_AIRPORT_DEMAND", True)
+
+    walk_graph_highways: frozenset[str] = frozenset(
+        {
+            "footway",
+            "path",
+            "pedestrian",
+            "steps",
+            "living_street",
+            "residential",
+            "service",
+            "unclassified",
+            "tertiary",
+            "tertiary_link",
+            "secondary",
+            "secondary_link",
+            "primary",
+            "primary_link",
+            "trunk",
+            "trunk_link",
+            "track",
+            "corridor",
+        }
+    )
+    walk_graph_foot_only_highways: frozenset[str] = frozenset({"cycleway", "bridleway"})
+    walk_graph_skipped_footways: frozenset[str] = frozenset({"sidewalk", "crossing"})
+    walk_graph_minimum_component_nodes: int = env_int("RMSP_WALK_GRAPH_MIN_COMPONENT_NODES", 100)
+
+    # Terrarium elevation tiles; the game drapes the map over them when 3D terrain is on.
+    terrain_tiles_url: str = env_str(
+        "RMSP_TERRAIN_TILES_URL",
+        "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+    )
+    terrain_minzoom: int = 6
+    terrain_maxzoom: int = 13
+
+    # Water bodies drawn behind the schematic network diagram.
+    coastline_minimum_area_m2: float = env_float("RMSP_COASTLINE_MIN_AREA_M2", 200_000.0)
+    coastline_simplify_degrees: float = env_float("RMSP_COASTLINE_SIMPLIFY_DEG", 0.0003)
+
+    # Square city preview on the new-game screen: side in pixels, ground margin around
+    # the bbox, WebP quality, and the OSM relation outlined as the playable region.
+    preview_size_px: int = env_int("RMSP_PREVIEW_SIZE_PX", 1024)
+    preview_margin: float = env_float("RMSP_PREVIEW_MARGIN", 1.15)
+    preview_quality: int = env_int("RMSP_PREVIEW_QUALITY", 80)
+    preview_region_name: str = env_str("RMSP_PREVIEW_REGION", "Região Metropolitana de São Paulo")
+
+    # OSM keys copied into building_tags; a building is kept when it has any of the
+    # describing keys.
+    building_tag_keys: frozenset[str] = frozenset(
+        {
+            "building",
+            "name",
+            "amenity",
+            "shop",
+            "office",
+            "tourism",
+            "leisure",
+            "healthcare",
+            "religion",
+            "sport",
+            "man_made",
+            "brand",
+            "operator",
+            "website",
+            "wikidata",
+            "addr:street",
+            "addr:housenumber",
+            "addr:postcode",
+            "addr:city",
+        }
+    )
+    building_describing_keys: frozenset[str] = frozenset(
+        {
+            "name",
+            "amenity",
+            "shop",
+            "office",
+            "tourism",
+            "leisure",
+            "healthcare",
+            "man_made",
+            "brand",
+            "addr:street",
+        }
+    )
 
     # 5000 is taken by macOS Control Center (AirPlay). OSRM calls are localhost-bound, so
     # over-subscribe the workers.
     osrm_port: int = env_int("RMSP_OSRM_PORT", 5050)
+    debug_port: int = env_int("RMSP_DEBUG_PORT", 9222)
     route_workers: int = env_int("RMSP_ROUTE_WORKERS", 16)
-    # Douglas-Peucker tolerance on the routed path (degrees). ~80 m keeps the road shape
-    # readable; paired with OSRM overview=full so fidelity is controlled here. Only used when
-    # straight_path_geometry is off.
-    path_simplify_eps: float = env_float("RMSP_PATH_SIMPLIFY_EPS", 0.0008)
     # Drop commutes whose routed car distance is under this many metres — short, local trips
     # the metro can't realistically win. 0 disables the filter. The point index (popIds,
     # residents, jobs) is rebuilt afterwards and demand-less points are dropped.
-    min_driving_distance_m: float = env_float("RMSP_MIN_DRIVING_DISTANCE_M", 2000.0)
-    # The game draws each commute as a straight line between its two points, so collapse
-    # drivingPath to [origin, destination] instead of Douglas-Peucker — same look, far smaller.
-    # The real OSRM drivingSeconds/drivingDistance are kept. False keeps the road-following line.
-    straight_path_geometry: bool = env_bool("RMSP_STRAIGHT_PATH_GEOMETRY", True)
-    # Skip OSRM and connect each pop's two points with a direct segment (distance from the
-    # equirectangular metric, seconds from route_straight_speed_kmh). Near-instant, no geometry.
+    min_driving_distance_m: float = env_float("RMSP_MIN_DRIVING_DISTANCE_M", 1000.0)
+    # Skip OSRM and use the straight-line distance between each pop's two points (distance from the
+    # equirectangular metric, seconds from route_straight_speed_kmh). Near-instant.
     route_straight_line: bool = env_bool("RMSP_ROUTE_STRAIGHT_LINE", False)
     route_straight_speed_kmh: float = env_float("RMSP_ROUTE_STRAIGHT_SPEED_KMH", 30.0)
 
@@ -165,8 +248,16 @@ class Settings:
 
     @property
     def dist_dir(self) -> Path:
-        """Release artifacts (Railyard map .zip + Update JSON) — at the project root."""
+        """Release artifacts (the map .zip) — at the project root."""
         return PROJECT_ROOT / "dist"
+
+    @property
+    def game_data_dir(self) -> Path:
+        """The game's data folder (macOS default), where `rmsp install` copies the map."""
+        configured = os.environ.get("RMSP_GAME_DATA_DIR")
+        if configured:
+            return Path(configured).expanduser()
+        return Path.home() / "Library" / "Application Support" / "metro-maker4"
 
     @property
     def logs_dir(self) -> Path:

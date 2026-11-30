@@ -11,12 +11,12 @@ from pathlib import Path
 
 import typer
 
-from rmsp import demand, generate, publish, routing, sources, specials, validate
+from rmsp import demand, generate, publish, routing, sources, specials, validate, walk_graph
 from rmsp.config import settings
 
 app = typer.Typer(
     add_completion=False,
-    help="Generate the RMSP city for Subway Builder (Railyard map bundle).",
+    help="Generate the RMSP city for Subway Builder.",
 )
 
 _state = {"verbose": False}
@@ -36,9 +36,15 @@ def cmd_sources() -> None:
 
 @app.command(name="generate")
 def cmd_generate() -> None:
-    """Generate the non-demand files via depot (roads, buildings json+bin, airports,
+    """Generate the non-demand files via depot (roads, buildings index, airports,
     ocean_depth, PMTiles) into data/build + data/tiles."""
     generate.generate_base(verbose=_state["verbose"])
+
+
+@app.command(name="walkgraph")
+def cmd_walk_graph() -> None:
+    """Build the pedestrian walk graph (walk_graph.bin.gz) from the clipped OSM PBF."""
+    walk_graph.generate()
 
 
 @app.command(name="demand")
@@ -49,16 +55,19 @@ def cmd_demand() -> None:
 
 @app.command(name="specials")
 def cmd_specials() -> None:
-    """Inject special demand POIs (airport, park, stadium, …) into data/build/demand_data.json.
+    """Inject the special demand POIs into data/build/demand_data.json: the airports by
+    default (RMSP_AIRPORT_DEMAND), every POI with RMSP_SPECIAL_DEMAND=1.
 
     Run after the base demand is in data/build and before `routes` so the new pops get routed."""
-    specials.add_specials()
+    pois = specials.configured_pois()
+    if pois:
+        specials.add_specials(pois)
 
 
 @app.command()
 def routes() -> None:
     """Build the OSRM graph, route each commute on the road network, drop the short trips
-    (RMSP_MIN_DRIVING_DISTANCE_M) and lay down the final straight-line trip geometry."""
+    (RMSP_MIN_DRIVING_DISTANCE_M) and strip any leftover drivingPath."""
     routing.routes()
 
 
@@ -71,33 +80,47 @@ def cmd_validate() -> None:
 
 @app.command()
 def bundle(
-    version: str = typer.Option("1.0.0", help="release version (config.json + Update JSON)"),
-    repo: str = typer.Option(
-        "", help="GitHub repo URL for the download link, e.g. https://github.com/<owner>/<repo>"
-    ),
-    changelog: str = typer.Option("Primeira versão.", help="changelog for this version"),
+    version: str = typer.Option(..., help="release version, e.g. 6.0.0"),
 ) -> None:
-    """Package the Railyard map bundle (dist/<CODE>.zip + Update JSON)."""
-    publish.bundle(version=version, repo=repo or None, changelog=changelog)
+    """Package dist/<CODE>-<version>.zip, laid out like the game's data folder."""
+    publish.bundle(version)
+
+
+@app.command()
+def install(
+    version: str = typer.Option("0.0.0-dev", help="version written into the mod manifest"),
+    game_data_dir: Path | None = typer.Option(None, help="game data folder (RMSP_GAME_DATA_DIR)"),
+) -> None:
+    """Copy the mod and the data files into the game's data folder."""
+    publish.install(version, game_data_dir)
 
 
 @app.command(name="all")
 def cmd_all() -> None:
-    """Full pipeline: sources -> generate -> demand -> [specials] -> routes -> validate.
+    """Full pipeline: sources, generate, walkgraph, demand, specials, routes, validate.
 
-    Demand is downloaded from the demand-data release (`demand`), not built here. Special
-    demand POIs are opt-in (RMSP_SPECIAL_DEMAND). `routes` also drops short commutes and
-    straightens the trip geometry (see its config knobs). Produces the validated data in
-    data/build + data/tiles; run `rmsp bundle` to package the Railyard map .zip you then
-    import locally into Railyard."""
+    Demand is downloaded from the demand-data release, the airports are added to it
+    (RMSP_AIRPORT_DEMAND; every POI with RMSP_SPECIAL_DEMAND), and `routes` drops the short
+    commutes. Produces the validated data in data/build + data/tiles; `rmsp install` copies
+    it into the game and `rmsp bundle` packages the release ZIP."""
     sources.acquire()
     generate.generate_base(verbose=_state["verbose"])
+    walk_graph.generate()
     demand.fetch()
-    if settings.special_demand:
-        specials.add_specials()
+    pois = specials.configured_pois()
+    if pois:
+        specials.add_specials(pois)
     routing.routes()
     if not validate.validate():
         raise typer.Exit(1)
+
+
+def _stop_game(executable: Path) -> None:
+    subprocess.run(["pkill", "-9", "-f", str(executable)], check=False)
+    for _ in range(25):
+        if subprocess.run(["pgrep", "-f", str(executable)], capture_output=True).returncode:
+            return
+        time.sleep(0.2)
 
 
 @app.command()
@@ -106,26 +129,23 @@ def debug(
         "/Applications/Subway Builder.app", "--app", help="Subway Builder .app bundle"
     ),
 ) -> None:
-    """Relaunch the game with DEBUG_PROD=true so the prod build opens its DevTools/console,
-    capturing the console to a timestamped log in logs/. The env var only applies on a fresh
-    launch and macOS `open` drops it, so the running game is quit and its binary started
-    directly. Import the map via Railyard first — the game serves the tiles, no local server."""
-    logs = settings.logs_dir
-    logs.mkdir(parents=True, exist_ok=True)
-    name = Path(app_path).stem  # "Subway Builder"
-    exe = Path(app_path) / "Contents" / "MacOS" / name
-    if not exe.exists():
-        typer.echo(f"game binary not found: {exe} (pass --app)")
+    """Relaunch the game for debugging: DevTools (DEBUG_PROD), a Chrome DevTools Protocol
+    port (RMSP_DEBUG_PORT) and the game's agent-control server (--control), with the
+    console captured to logs/. Running instances are killed, not quit: a graceful quit
+    opens a save dialog nobody answers and leaves a second instance behind."""
+    executable = Path(app_path) / "Contents" / "MacOS" / Path(app_path).stem
+    if not executable.exists():
+        typer.echo(f"game binary not found: {executable} (pass --app)")
         raise typer.Exit(1)
-    subprocess.run(["osascript", "-e", f'quit app "{name}"'], check=False)
-    time.sleep(1)
-    log_path = logs / f"debug-{datetime.now():%Y%m%d-%H%M%S}.log"
-    fh = open(log_path, "w")  # noqa: SIM115 — inherited by the game; closing would kill its log
+    _stop_game(executable)
+    settings.logs_dir.mkdir(parents=True, exist_ok=True)
+    log_path = settings.logs_dir / f"debug-{datetime.now():%Y%m%d-%H%M%S}.log"
+    log_file = open(log_path, "w")  # noqa: SIM115 — inherited by the game, which keeps writing
     subprocess.Popen(
-        [str(exe)],
-        env={**os.environ, "DEBUG_PROD": "true"},
-        stdout=fh,
+        [str(executable), f"--remote-debugging-port={settings.debug_port}", "--control"],
+        env={**os.environ, "DEBUG_PROD": "true", "SB_CONTROL": "1"},
+        stdout=log_file,
         stderr=subprocess.STDOUT,
         start_new_session=True,
     )
-    typer.echo(f"debug: {name} (DEBUG_PROD) -> log {log_path}")
+    typer.echo(f"debug: CDP on :{settings.debug_port}, agent control on -> log {log_path}")

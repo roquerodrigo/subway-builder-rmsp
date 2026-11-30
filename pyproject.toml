@@ -10,7 +10,7 @@ dependencies = [
     "python-dotenv",  # load .env at project root into the environment (config knobs)
     # --- depot: official SBM map-making library, generates all non-demand game files ---
     # (roads/buildings incl. buildings_index.bin/airports/ocean_depth/pmtiles). GPL v3.
-    "depot @ git+https://github.com/Subway-Builder-Modded/depot.git@1.2.4",
+    "depot @ git+https://github.com/Subway-Builder-Modded/depot.git@1.2.7",
     # depot's pyproject only declares `requests`, but its code imports these at runtime:
     "duckdb",            # Overture buildings query (S3)
     "geopandas",         # vector ops
@@ -47,7 +47,11 @@ allow-direct-references = true  # permit the depot git+https dependency
 packages = ["src/rmsp"]
 
 [dependency-groups]
-dev = ["ruff", "pytest"]
+dev = [
+    "ruff",
+    "pytest",
+    "mypy>=2.4.1",
+]
 
 [tool.ruff]
 line-length = 100
@@ -55,3 +59,11 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+files = ["src", "tests"]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option"]

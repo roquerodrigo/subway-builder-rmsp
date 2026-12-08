@@ -9,6 +9,7 @@ from pathlib import Path
 
 from rmsp import geojson
 from rmsp.config import settings
+from rmsp.walk_graph import WalkGraphBinary
 
 log = logging.getLogger(__name__)
 
@@ -36,25 +37,47 @@ def validate() -> bool:
     check(r["type"] == "FeatureCollection" and bool(r["features"]), "roads: non-empty FC")
     check(r["features"][0]["geometry"]["type"] == "LineString", "roads: LineString")
 
-    b = _load("buildings_index.json.gz")
-    check(set(b) >= {"cs", "bbox", "grid", "cells", "buildings", "stats"}, "buildings: keys")
-    check(len(b["bbox"]) == 4 and len(b["grid"]) == 2, "buildings: bbox/grid shape")
-    bb = b["buildings"][0]
-    check(set(bb) >= {"b", "f", "p"}, "buildings: has {b,f,p}")  # depot adds "center"
-    check(b["stats"]["count"] == len(b["buildings"]), "buildings: stats.count")
-    c0 = b["cells"][0]
-    check(
-        len(c0) >= 2 and all(0 <= i < len(b["buildings"]) for i in c0[2:]),
-        "buildings: cell indices in range",
-    )
-    # The .bin form (required for game >1.3.0) must ship alongside the .json.
     binp: Path = settings.build_dir / "buildings_index.bin.gz"
     check(binp.exists(), "buildings.bin: present")
     if binp.exists():
         with gzip.open(binp, "rb") as f:
-            head = f.read(5)
-        magic, ver = struct.unpack("<IB", head)
+            head = f.read(6)
+        magic, ver, flags = struct.unpack("<IBB", head)
         check(magic == _BIN_MAGIC and ver == _BIN_VERSION, "buildings.bin: header magic+version")
+        check(flags & 3 == 3, "buildings.bin: heights and ids")
+
+    walk_path = settings.build_dir / "walk_graph.bin.gz"
+    check(walk_path.exists(), "walk graph: present")
+    if walk_path.exists():
+        walk_data = gzip.decompress(walk_path.read_bytes())
+        walk_header = WalkGraphBinary.read_header(walk_data)
+        check(walk_header.version == WalkGraphBinary.VERSION, "walk graph: version")
+        check(
+            WalkGraphBinary.expected_size(walk_header) == len(walk_data),
+            f"walk graph: size matches header ({walk_header.node_count} nodes)",
+        )
+
+    coastline = _load("coastline.geojson.gz")
+    check(
+        coastline["type"] == "FeatureCollection"
+        and bool(coastline["features"])
+        and all(f["geometry"]["type"] == "MultiPolygon" for f in coastline["features"]),
+        f"coastline: {len(coastline['features'])} water MultiPolygons",
+    )
+
+    terrain_path = settings.tiles_dir / "terrain_dem.pmtiles"
+    terrain_ok = terrain_path.exists()
+    if terrain_ok:
+        with open(terrain_path, "rb") as file:
+            terrain_ok = file.read(7) == b"PMTiles"
+    check(terrain_ok, "terrain: terrain_dem.pmtiles present")
+
+    preview_path = settings.build_dir / "preview.webp"
+    preview_header = preview_path.read_bytes()[:12] if preview_path.exists() else b""
+    check(
+        preview_header[:4] == b"RIFF" and preview_header[8:12] == b"WEBP",
+        "preview: preview.webp present",
+    )
 
     o = _load("ocean_depth_index.json.gz")
     check(set(o) >= {"cs", "bbox", "grid", "cells", "depths", "stats"}, "water: keys")
@@ -75,7 +98,7 @@ def validate() -> bool:
     )
     pop0 = d["pops"][0]
     req = {"id", "size", "residenceId", "jobId", "drivingSeconds", "drivingDistance"}
-    check(req <= set(pop0) <= req | {"drivingPath"}, "demand: pop keys")
+    check(set(pop0) == req, "demand: pop keys")
     ids = {p["id"] for p in d["points"]}
     bad = [pp for pp in d["pops"] if pp["residenceId"] not in ids or pp["jobId"] not in ids]
     check(not bad, f"demand: pop ids resolve ({len(bad)} bad)")

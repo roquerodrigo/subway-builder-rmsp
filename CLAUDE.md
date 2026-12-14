@@ -41,8 +41,9 @@ uv run pytest           # tests/test_pure.py — pure/deterministic helpers only
 uv run ruff check .
 ```
 
-No test/lint CI workflow (the only workflow is auto-assign) — run pytest/ruff
-locally before pushing.
+No test/lint CI workflow (the only workflows are auto-assign and commit-lint,
+which fails a PR unless every commit is a Conventional Commit) — run
+pytest/ruff locally before pushing.
 
 ## Conventions and gotchas
 
